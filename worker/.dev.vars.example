@@ -1,0 +1,3 @@
+# คัดลอกเป็น .dev.vars (ใช้เฉพาะ wrangler dev ในเครื่อง ไม่ถูกส่งขึ้น Cloudflare)
+# โหมดทดสอบ: ไม่ต้องล็อกอิน Google ทุกคนเป็น admin คนนี้ — ทำงานเฉพาะ localhost เท่านั้น
+DEV_EMAIL=dev@pcccr.ac.th

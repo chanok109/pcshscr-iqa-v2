@@ -1,0 +1,30 @@
+// pcshscr-iqa บน Cloudflare: Worker (API) + D1 (ฐานข้อมูล) + Static Assets (หน้าเว็บจาก ../site)
+{
+  "name": "pcshscr-iqa",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "iqa.manatzi.com", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "../site",
+    "binding": "ASSETS",
+    // ให้ Worker ตอบเองเฉพาะ API และ config.js (สร้างจากตัวแปรด้านล่าง) ไฟล์อื่นเสิร์ฟตรงจาก ../site
+    "run_worker_first": ["/api", "/assets/js/config.js"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pcshscr-iqa-db",
+      "database_id": "50064de2-8ee0-4425-9de2-454aca63c025",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ALLOWED_DOMAIN": "pcccr.ac.th",
+    "ACADEMIC_YEAR": "2569",
+    "DEFAULT_ROLE": "teacher",
+    "GOOGLE_CLIENT_ID": "1052169300145-in6r2nmk4limi3nbllklvf0d3bq73v22.apps.googleusercontent.com" // จาก Google Cloud โปรเจกต์ pcshscr-iqa
+  }
+}

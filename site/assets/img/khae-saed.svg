@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <!-- ดอกแคแสด ต้นไม้ประจำโรงเรียน: กลีบแสด ขอบทอง ใจแดง + ใบประกอบแบบขนนก -->
+  <defs>
+    <path id="petal" d="M0 0C-40-18-58-92-30-122C-14-138 14-138 30-122C58-92 40-18 0 0Z"/>
+    <path id="petal-in" d="M0 0C-22-12-32-58-16-76C-8-84 8-84 16-76C32-58 22-12 0 0Z"/>
+    <g id="flower">
+      <g fill="#F26B1D" stroke="#F2B705" stroke-width="5" stroke-linejoin="round">
+        <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+        <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+      </g>
+      <g fill="#D93A1E">
+        <use href="#petal-in"/><use href="#petal-in" transform="rotate(72)"/><use href="#petal-in" transform="rotate(144)"/>
+        <use href="#petal-in" transform="rotate(216)"/><use href="#petal-in" transform="rotate(288)"/>
+      </g>
+      <circle r="17" fill="#F2B705"/><circle r="7" fill="#D93A1E"/>
+    </g>
+    <path id="bud" d="M0 0C-10-30-6-62 8-80C14-58 14-28 0 0Z"/>
+    <g id="leaf" fill="#3557C9">
+      <path d="M0 0L0-210" stroke="#3557C9" stroke-width="5" fill="none"/>
+      <ellipse cx="-22" cy="-40" rx="24" ry="10" transform="rotate(-25 -22 -40)"/><ellipse cx="22" cy="-40" rx="24" ry="10" transform="rotate(25 22 -40)"/>
+      <ellipse cx="-22" cy="-90" rx="24" ry="10" transform="rotate(-25 -22 -90)"/><ellipse cx="22" cy="-90" rx="24" ry="10" transform="rotate(25 22 -90)"/>
+      <ellipse cx="-20" cy="-140" rx="22" ry="9" transform="rotate(-25 -20 -140)"/><ellipse cx="20" cy="-140" rx="22" ry="9" transform="rotate(25 20 -140)"/>
+      <ellipse cx="0" cy="-222" rx="10" ry="22"/>
+    </g>
+  </defs>
+  <use href="#leaf" transform="translate(150 600) rotate(-35)"/>
+  <use href="#leaf" transform="translate(560 620) rotate(20) scale(.9)"/>
+  <use href="#leaf" transform="translate(330 330) rotate(-80) scale(.75)"/>
+  <g fill="#B8400A">
+    <use href="#bud" transform="translate(470 200) rotate(-20)"/><use href="#bud" transform="translate(470 200) rotate(15)"/>
+    <use href="#bud" transform="translate(470 200) rotate(50)"/><use href="#bud" transform="translate(470 200) rotate(-55)"/>
+  </g>
+  <use href="#flower" transform="translate(420 300) rotate(12) scale(1.25)"/>
+  <use href="#flower" transform="translate(190 440) rotate(-20)"/>
+  <use href="#flower" transform="translate(520 500) rotate(30) scale(.8)"/>
+  <use href="#flower" transform="translate(250 170) rotate(40) scale(.6)"/>
+</svg>
