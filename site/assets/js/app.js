@@ -372,10 +372,6 @@
       </a>`;
     }).join("");
 
-    const idnHtml = identityHTML();
-    $("#home-identity-sec").hidden = !idnHtml;
-    $("#home-identity").innerHTML = idnHtml;
-
     $("#home-stats").innerHTML = [
       ["folder-open", locked ? "—" : ev.length, "หลักฐานในคลัง"],
       ["link", locked ? "—" : `${covered}<small>/${issues.length}</small>`, "ประเด็นที่มีหลักฐาน"],
@@ -384,22 +380,6 @@
     $("#home-locked").hidden = !locked;
 
     renderDocuments();
-
-    // เส้นทางพัฒนาคุณภาพ: เส้นต่อเนื่องผ่านทุกขั้น สีเปลี่ยนตามกลุ่ม P D C A ของแต่ละขั้น
-    const nowSteps = currentSteps();
-    const nSteps = D.pdca.length;
-    const seg = (i) => `var(--ph-${D.pdca[i].phase}) ${Math.max(0, ((i - 0.5) / Math.max(nSteps - 1, 1)) * 100).toFixed(1)}% ${Math.min(100, ((i + 0.5) / Math.max(nSteps - 1, 1)) * 100).toFixed(1)}%`;
-    $("#home-steps").innerHTML = `<ol class="flow" style="--n: ${nSteps}; --flow-line: linear-gradient(90deg, ${D.pdca.map((p, i) => seg(i)).join(", ")})">${D.pdca.map((p) => {
-      const when = D.calendar.filter((c) => c.steps.includes(p.step)).map((c) => c.period).join(", ");
-      const on = nowSteps.has(p.step);
-      return `<li class="flow-step${on ? " is-now" : ""}" data-ph="${p.phase}">
-        <span class="flow-node"><b><span class="sr-only">ขั้นที่ </span>${p.step}</b><span class="flow-ic" aria-hidden="true"><svg class="icon"><use href="#i-${STEP_ICON[p.step] || "workflow"}"/></svg></span></span>
-        <span class="flow-tag"><span class="flow-ph">${PHASE_EN[p.phase]}</span>${on ? `<span class="flow-now">ช่วงนี้</span>` : ""}</span>
-        <span class="flow-title">${esc(p.title)}</span>
-        <span class="flow-when">${when ? `<svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>${esc(when)}` : ""}</span>
-        <span class="flow-out">${p.output ? `<span class="k">ผลผลิต</span> ${esc(p.output)}` : ""}</span>
-      </li>`;
-    }).join("")}</ol>`;
   }
 
   // เอกสารดาวน์โหลด (กำหนดในหลังบ้าน) จัดกลุ่มตามหมวด
