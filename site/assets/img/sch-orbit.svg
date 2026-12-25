@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 320" fill="none">
+  <defs>
+    <pattern id="d" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#fff" fill-opacity=".22"/></pattern>
+    <radialGradient id="f" cx="72%" cy="24%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <mask id="m"><rect width="440" height="320" fill="url(#f)"/></mask>
+  </defs>
+  <rect width="440" height="320" fill="url(#d)" mask="url(#m)"/>
+  <g transform="translate(330 96)">
+    <circle r="54" stroke="#fff" stroke-opacity=".16"/>
+    <circle r="104" stroke="#fff" stroke-opacity=".11"/>
+    <circle r="158" stroke="#fff" stroke-opacity=".07" stroke-dasharray="2 7"/>
+    <circle r="104" stroke="#f47c32" stroke-width="3" stroke-linecap="round" stroke-dasharray="120 534" transform="rotate(118)"/>
+    <circle r="54" stroke="#9db8ff" stroke-width="2" stroke-linecap="round" stroke-dasharray="70 270" transform="rotate(-40)"/>
+    <path d="M-38-38 L0-54 L38-38 M-38-38 L-58 22 M38-38 L58 22 L0 54 L-58 22" stroke="#fff" stroke-opacity=".22"/>
+    <circle cx="0" cy="-54" r="5" fill="#f47c32"/>
+    <circle cx="-38" cy="-38" r="3.5" fill="#fff" fill-opacity=".7"/>
+    <circle cx="38" cy="-38" r="3.5" fill="#fff" fill-opacity=".7"/>
+    <circle cx="58" cy="22" r="4" fill="#9db8ff"/>
+    <circle cx="-58" cy="22" r="3.5" fill="#fff" fill-opacity=".55"/>
+    <circle cx="0" cy="54" r="4.5" fill="#ffc39b"/>
+    <circle cx="-96" cy="40" r="6" fill="#f47c32" fill-opacity=".9"/>
+    <circle cx="74" cy="132" r="3.5" fill="#fff" fill-opacity=".5"/>
+    <circle cx="-150" cy="-48" r="3" fill="#9db8ff" fill-opacity=".8"/>
+  </g>
+</svg>

@@ -469,7 +469,7 @@
     $("#school-view").innerHTML = `
       <header class="sch-hero">
         <div class="sch-hero-main">
-          <div class="sch-seal" aria-hidden="true"><span>${esc(P["ชื่อย่อภาษาไทย"] || "")}</span></div>
+          <div class="sch-seal"><img src="assets/img/school-logo.png" width="320" height="483" alt="ตราโรงเรียน${esc(P["ชื่อย่อภาษาไทย"] || "")}"></div>
           <div>
             <p class="sch-eyebrow">รหัสสถานศึกษา ${esc(P["รหัสสถานศึกษา"] || "")}</p>
             <h2 class="sch-name">${esc(P["ชื่อสถานศึกษา"] || "")}</h2>
@@ -481,11 +481,6 @@
       </header>
 
       <div class="sch-row">
-        <section class="sch-card sch-contact">
-          <h3>ติดต่อโรงเรียน</h3>
-          <ul>${contact.map(([ic, k, v, href]) => `<li><span class="sch-ic">${contactIcon(ic)}</span><div><small>${esc(k)}</small>${href ? `<a href="${esc(href)}"${ext(href)}>${esc(v)}</a>` : `<span>${esc(v)}</span>`}</div></li>`).join("")}</ul>
-          <p class="sch-area"><small>เขตพื้นที่บริการ</small>${esc(P["เขตพื้นที่บริการ"] || "")}</p>
-        </section>
         <section class="sch-card sch-vision">
           ${sc.vision ? `<p class="sch-kicker">วิสัยทัศน์</p>
           <blockquote>${esc(sc.vision)}</blockquote>` : ""}
@@ -501,11 +496,13 @@
         </section>
         <section class="sch-card">
           <h3>ตราประจำโรงเรียน</h3>
+          <figure class="sch-crest"><img src="assets/img/school-logo.png" width="320" height="483" alt="" loading="lazy"></figure>
           <p class="sch-note">${esc(sc.crest[0])}</p>
           <ul class="sch-list">${sc.crest.slice(1).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         </section>
         <section class="sch-card sch-tree">
           <h3>ต้นไม้ประจำโรงเรียน</h3>
+          <figure class="sch-tree-photo"><img src="assets/img/school-tree.jpg" width="597" height="407" alt="ดอกต้นแคแสดสีแสดบานเป็นช่อ" loading="lazy"></figure>
           <p class="sch-tree-name">${esc(sc.tree.name)}</p>
           <dl class="sch-facts">${sc.tree.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         </section>
@@ -513,6 +510,14 @@
 
       ${numbered("พันธกิจ", sc.missions)}
       ${numbered("ภารกิจ", sc.tasks)}`;
+
+    // ติดต่อโรงเรียน อยู่ท้ายสุดของหน้า
+    $("#school-contact").innerHTML = `
+      <h2 class="sch-h2">ติดต่อโรงเรียน</h2>
+      <section class="sch-card sch-contact">
+          <ul>${contact.map(([ic, k, v, href]) => `<li><span class="sch-ic">${contactIcon(ic)}</span><div><small>${esc(k)}</small>${href ? `<a href="${esc(href)}"${ext(href)}>${esc(v)}</a>` : `<span>${esc(v)}</span>`}</div></li>`).join("")}</ul>
+          <p class="sch-area"><small>เขตพื้นที่บริการ</small>${esc(P["เขตพื้นที่บริการ"] || "")}</p>
+        </section>`;
 
     // ค่านิยมองค์กร อยู่ต่อจากเป้าหมายและกลยุทธ์
     $("#school-values").innerHTML = `
