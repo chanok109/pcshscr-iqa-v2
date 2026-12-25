@@ -2526,3 +2526,38 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
   .ql-text small { color: var(--muted); }
 }
 .home-links { padding-bottom: clamp(2rem, 4vw, 3.2rem); }
+
+/* ===== หน้ากระบวนการ: องค์ประกอบของระบบการประกันคุณภาพ ===== */
+.qac { margin-bottom: 2rem; padding: clamp(1.2rem, 3vw, 2rem); border-radius: 20px; }
+.qac h2 { margin: 0 0 1rem; text-align: center; color: var(--c-navy); font-size: clamp(18px, 1rem + .5vw, 22px); }
+.qac-fig { position: relative; margin: 0 auto; max-width: 760px; aspect-ratio: 760 / 470; }
+.qac-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.qac-arrows path:not([fill]) { fill: none; stroke: url(#qac-g); stroke-width: 11; stroke-linecap: round; marker-end: url(#qac-head); opacity: .9; }
+.qac-node { position: absolute; box-sizing: border-box; width: 33%; min-height: 19.5%; display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem;
+  border-radius: 18px; color: #fff; background: var(--qc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--qc) 22%, transparent), 0 16px 28px -18px var(--qc); }
+.qac-node strong { font-size: clamp(14px, .8rem + .45vw, 18px); line-height: 1.4; }
+.qac-ic { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); }
+.qac-ic .icon { width: 21px; height: 21px; }
+.qac-eval { --qc: #11857c; left: 50%; top: 0; transform: translateX(-50%); }
+.qac-mon  { --qc: #c4520f; right: 0; top: 63%; transform: translateY(-50%); }
+.qac-dev  { --qc: #254b91; left: 0; top: 63%; transform: translateY(-50%); }
+.qac-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 24%; aspect-ratio: 1; box-sizing: border-box; border-radius: 50%;
+  display: grid; place-content: center; justify-items: center; gap: .3rem; text-align: center; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #2a4a8a, #142b59 70%); box-shadow: 0 0 0 4px var(--c-gold), 0 0 0 11px color-mix(in srgb, var(--c-gold) 18%, transparent), 0 20px 36px -18px rgba(20, 43, 89, .8); }
+.qac-core .icon { width: 26px; height: 26px; color: var(--c-gold); }
+.qac-core strong { font-size: clamp(14px, .8rem + .55vw, 19px); line-height: 1.35; }
+/* จอแคบ: เรียงเป็นลำดับขั้นบนลงล่าง วนกลับด้วยลูกศร */
+@media (max-width: 640px) {
+  .qac-fig { aspect-ratio: auto; display: grid; gap: 1.6rem; justify-items: center; }
+  .qac-arrows { display: none; }
+  .qac-core, .qac-node { position: static; transform: none; }
+  .qac-core { width: 150px; margin-bottom: .2rem; }
+  .qac-node { width: 100%; min-height: 0; }
+  .qac-eval { order: 1; } .qac-mon { order: 2; } .qac-dev { order: 3; }
+  .qac-mon::before, .qac-dev::before { content: "↓"; position: absolute; left: 50%; top: -1.55rem; transform: translateX(-50%); color: var(--c-orange); font-weight: 700; font-size: 1.2rem; line-height: 1.4rem; }
+  .qac-mon, .qac-dev { position: relative; }
+  .qac-dev::after { content: "↻ วนกลับสู่การประเมินคุณภาพ"; position: absolute; left: 0; right: 0; bottom: -1.7rem; text-align: center; color: var(--c-orange-ink); font-size: 13px; font-weight: 600; }
+  .qac-fig { padding-bottom: 1.6rem; }
+}
+@media (prefers-color-scheme: dark) { .qac h2 { color: var(--text); } }
+@media (max-width: 640px) { .qac-fig { display: flex; flex-direction: column; align-items: center; height: auto; } }
