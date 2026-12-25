@@ -2126,3 +2126,346 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
 .sch-tree-photo { margin: 0 0 1rem; border-radius: 14px; overflow: hidden; aspect-ratio: 597 / 407; background: #f3e3cf; }
 .sch-tree-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 761px) and (max-width: 1100px) { .sch-tree-photo { aspect-ratio: 16 / 7; } }
+
+/* ===== หน้าโครงสร้าง: ผัง 2 สาย (ดำเนินงาน / ประเมินอิสระ) ===== */
+.org2 { padding: 2.25rem 2rem 2rem; gap: 0;
+  background: radial-gradient(60% 80% at 50% 0, #eef3fc, rgba(238, 243, 252, 0) 70%), var(--surface); }
+.org2 .org-node { border-radius: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 22px -18px rgba(20, 43, 89, .5); }
+.org2 .org-node.top { background: #fff; border-color: #d6dff0; padding: .7rem 1.4rem; }
+.org2 .org-node.lead-node { padding: .8rem 1.8rem; font-size: 1.05rem; border-radius: 14px;
+  background: linear-gradient(135deg, #142b59, #254b91); border: 0; box-shadow: 0 0 0 4px #fff, 0 0 0 5px #d6dff0, 0 16px 30px -14px rgba(20, 43, 89, .7); }
+.org2 .org-line { background: #b9c6df; width: 2px; }
+/* แยกสอง lane: เส้นแนวนอนเชื่อมจุดกึ่งกลางของแต่ละ lane */
+.org2 .org-split { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; position: relative; padding-top: 28px; margin-top: 0; }
+.org2 .org-split::before { content: ""; position: absolute; top: 0; height: 2px; background: #b9c6df;
+  left: calc((100% - 1.5rem) / 3); right: calc((100% - 1.5rem) / 6); }
+.org2 .org-col { position: relative; border-radius: 18px; padding: 1.5rem 1.25rem 1.4rem; gap: 0; }
+.org2 .org-col::before { content: ""; position: absolute; top: -28px; left: 50%; width: 2px; height: 28px; background: #b9c6df; transform: translateX(-50%); }
+.org2 .org-lane-do { background: #f4f7fd; border: 1px solid #dfe7f5; }
+.org2 .org-lane-eval { background: #f7f3fc; border: 1px dashed #cdbbe6; align-self: start; }
+.org-lane-tag { margin: -2.35rem 0 1.1rem; padding: .3rem .9rem; border-radius: 999px; font-size: .8rem; font-weight: 600; line-height: 1.4; position: relative; }
+.org-lane-do .org-lane-tag { background: #254b91; color: #fff; }
+.org-lane-eval .org-lane-tag { background: #8560b0; color: #fff; }
+.org2 .org-node.accent { border: 0; box-shadow: 0 0 0 2px var(--c-orange), 0 12px 24px -16px rgba(244, 124, 50, .8); background: #fff8f0; }
+.org2 .org-node.eval { border: 1.5px dashed #8560b0; background: #fff; }
+.org2 .org-node.muted { background: transparent; border: 1px dashed #c9d3e6; box-shadow: none; max-width: 560px; }
+/* คณะทำงานมาตรฐาน 4 ใบ */
+.org2 .org-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; max-width: none; }
+.org2 .org-node.small { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: 1rem .75rem .9rem; border: 0; border-top: 0; background: #fff;
+  box-shadow: inset 0 3px 0 var(--sc), 0 1px 2px rgba(15, 23, 42, .05), 0 12px 24px -20px rgba(20, 43, 89, .55); }
+.org-no { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; margin-bottom: .35rem;
+  background: color-mix(in srgb, var(--sc) 14%, #fff); color: var(--sc); font-size: 1.05rem; }
+.org-k { font-size: .75rem; font-weight: 400; color: var(--c-text-2); }
+.org2 .org-node.small strong { font-size: .95rem; color: var(--c-text); }
+.org2 .org-node.small small { margin-top: .35rem; line-height: 1.5; }
+/* ตารางบทบาทหน้าที่ */
+#page-structure .table-wrap { border-radius: 16px; overflow: hidden; border: 1px solid #dfe7f5; box-shadow: 0 14px 30px -26px rgba(20, 43, 89, .45); }
+#roles-table thead th { background: #142b59; color: #fff; font-weight: 600; font-size: .85rem; border: 0; padding: .85rem 1.1rem; }
+#roles-table tbody th { color: #142b59; font-weight: 600; position: relative; padding-left: 1.6rem; }
+#roles-table tbody th::before { content: ""; position: absolute; left: .85rem; top: 50%; width: 6px; height: 6px; border-radius: 2px; background: var(--c-orange); transform: translateY(-50%) rotate(45deg); }
+#roles-table tbody tr:nth-child(even) { background: #f7f9fd; }
+#roles-table tbody tr:hover { background: #fff4ec; }
+#roles-table td:last-child { color: var(--c-orange-ink); font-weight: 500; }
+@media (max-width: 1100px) { .org2 .org-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .org2 { padding: 1.5rem 1rem; }
+  .org2 .org-split { grid-template-columns: 1fr; gap: 2.5rem; }
+  .org2 .org-split::before { display: none; }
+  .org2 .org-col::before { top: -2.5rem; height: 2.5rem; }
+  .org2 .org-lane-eval::before { display: none; }
+  #roles-table tbody th { padding-left: 1.1rem; }
+  #roles-table tbody th::before { left: 0; }
+}
+@media (prefers-color-scheme: dark) {
+  .org2 { background: var(--surface); }
+  .org2 .org-lane-do { background: color-mix(in srgb, #254b91 18%, var(--surface)); border-color: color-mix(in srgb, #254b91 45%, var(--surface)); }
+  .org2 .org-lane-eval { background: color-mix(in srgb, #8560b0 16%, var(--surface)); border-color: #6c4f94; }
+  .org2 .org-node.top, .org2 .org-node.small, .org2 .org-node.eval, .org2 .org-node.accent { background: var(--surface); color: var(--text); }
+  .org2 .org-node.small strong { color: var(--text); }
+  .org-no { background: color-mix(in srgb, var(--sc) 25%, var(--surface)); }
+  #roles-table tbody th { color: var(--text); }
+  #roles-table tbody tr:nth-child(even) { background: color-mix(in srgb, #254b91 10%, var(--surface)); }
+  #roles-table tbody tr:hover { background: color-mix(in srgb, #f47c32 12%, var(--surface)); }
+  #roles-table td:last-child { color: #ffb184; }
+  #page-structure .table-wrap { border-color: var(--line); }
+}
+@media (prefers-color-scheme: dark) { .org2 .org-node.lead-node { box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px #3a5a9e, 0 16px 30px -14px rgba(0, 0, 0, .7); } }
+
+/* ===== หน้ามาตรฐาน: การ์ดสรุป + หัวแถบสีอ่อน ===== */
+#page-standards [data-sc] { --sc-soft: color-mix(in srgb, var(--sc) 9%, #fff); --sc-line: color-mix(in srgb, var(--sc) 26%, #fff); }
+.stdx-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.5rem; }
+.stdx-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; text-align: left; font: inherit; color: var(--c-text);
+  padding: 1.1rem 1.15rem 1rem; border: 1px solid var(--sc-line); border-radius: 16px; background: linear-gradient(160deg, var(--sc-soft), #fff 75%); cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 14px 30px -26px rgba(20, 43, 89, .45); transition: transform var(--ease, 200ms), box-shadow var(--ease, 200ms); }
+.stdx-card:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -22px color-mix(in srgb, var(--sc) 60%, transparent); }
+.stdx-card:focus-visible { outline: 3px solid var(--sc); outline-offset: 2px; }
+.stdx-card strong { font-size: .98rem; line-height: 1.45; flex: 1; }
+.stdx-card .std-no { font-size: .78rem; }
+.stdx-meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--sc-line); font-size: .8rem; color: var(--c-text-2); }
+.stdx-badge { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; margin-bottom: .45rem;
+  background: var(--sc); color: #fff; font-size: 1.25rem; font-weight: 700; box-shadow: 0 8px 16px -8px var(--sc); }
+
+/* แผงแต่ละมาตรฐาน */
+#standards-list details.std { scroll-margin-top: calc(var(--head-h, 64px) + 70px); border: 1px solid var(--sc-line); border-top: 1px solid var(--sc-line); border-radius: 18px; margin-bottom: 1.25rem; }
+#standards-list details.std > summary { align-items: center; gap: 1rem; padding: 1.1rem 1.5rem; background: linear-gradient(100deg, var(--sc-soft), #fff 80%); border-bottom: 1px solid transparent; }
+#standards-list details.std[open] > summary { border-bottom-color: var(--sc-line); }
+#standards-list details.std > summary .stdx-badge { margin: 0; width: 46px; height: 46px; }
+.stdx-head { display: flex; flex-direction: column; gap: .05rem; min-width: 0; flex: 1; }
+.stdx-head strong { font-size: 1.12rem; line-height: 1.4; color: var(--c-text); }
+#standards-list details.std > summary small { padding: .2rem .7rem; border-radius: 999px; background: #fff; border: 1px solid var(--sc-line); color: var(--c-text-2); font-size: .8rem; white-space: nowrap; }
+#standards-list details.std > summary::after { content: ""; flex: none; margin-left: 0; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 1px solid var(--sc-line);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: 18px; transition: transform var(--ease, 200ms); }
+#standards-list details.std[open] > summary::after { transform: rotate(180deg); }
+#standards-list .std-meta { grid-template-columns: 1.1fr 2fr auto; gap: .75rem; padding: 1.25rem 1.5rem 1rem; }
+#standards-list .std-meta > div { background: #f7f9fd; border: 1px solid #e3e9f4; border-radius: 12px; padding: .75rem 1rem; }
+#standards-list .std-meta strong { font-size: .98rem; color: var(--c-text); }
+#standards-list .criteria { margin: 0 1.5rem 1.1rem; padding: .7rem 1rem; border-radius: 12px; background: var(--sc-soft); border-left: 3px solid var(--sc); color: var(--c-text); }
+#standards-list details.std .table-wrap { border: 1px solid #e3e9f4; border-radius: 14px; overflow: hidden; }
+#standards-list details.std thead th { background: #f3f6fb; color: var(--c-text-2); font-weight: 600; }
+#standards-list .issue-cell { background: #fcfdff; }
+#standards-list .issue-cell .code { display: inline-block; padding: .05rem .5rem; margin-right: .2rem; border-radius: 6px; background: var(--sc-soft); }
+#standards-list td.num:last-child { font-weight: 600; color: var(--c-text); }
+#standards-list td.num.below { color: var(--danger); }
+/* สรุปจาก SAR: 3 กล่องสี */
+#standards-list .review { border-top: 0; padding-top: 0; }
+#standards-list .review-grid { gap: .9rem; }
+#standards-list .review-grid > div { border-radius: 14px; padding: 1rem 1.1rem; background: #f7f9fd; border-top: 3px solid #254b91; }
+#standards-list .review-grid > div:nth-child(1) { background: #eef8f6; border-top-color: #11857c; }
+#standards-list .review-grid > div:nth-child(1) h4 { color: #0d6b63; }
+#standards-list .review-grid > div:nth-child(2) { background: #fff4ec; border-top-color: #f47c32; }
+#standards-list .review-grid > div:nth-child(2) h4 { color: #c9561a; }
+#standards-list .review-grid > div:nth-child(3) h4 { color: #254b91; }
+/* เกณฑ์ระดับคุณภาพ: 5 กล่อง */
+#page-standards .levels { gap: .75rem; border: 0; background: none; overflow: visible; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#page-standards .level-item { border: 1px solid #e3e9f4; border-radius: 14px; background: var(--surface); box-shadow: 0 14px 30px -26px rgba(20, 43, 89, .45); }
+#page-standards .level-item:last-child { border-right: 1px solid #e3e9f4; }
+
+@media (max-width: 1100px) { .stdx-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } #page-standards .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { #standards-list .std-meta { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .stdx-nav { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .stdx-card { padding: .85rem .8rem; }
+  .stdx-card strong { font-size: .88rem; }
+  .stdx-badge { width: 34px; height: 34px; font-size: 1.05rem; }
+  #standards-list details.std > summary { padding: 1rem; gap: .7rem; padding-right: 1rem; }
+  #standards-list details.std > summary::after { position: static; }
+  #standards-list details.std > summary small { display: none; }
+  #standards-list .std-meta { padding: 1rem; }
+  #standards-list .criteria { margin: 0 1rem 1rem; }
+  #page-standards .levels { grid-template-columns: 1fr; }
+}
+@media (prefers-color-scheme: dark) {
+  #page-standards [data-sc] { --sc-soft: color-mix(in srgb, var(--sc) 18%, var(--surface)); --sc-line: color-mix(in srgb, var(--sc) 40%, var(--surface)); }
+  .stdx-card { background: linear-gradient(160deg, var(--sc-soft), var(--surface) 75%); color: var(--text); }
+  #standards-list details.std > summary { background: linear-gradient(100deg, var(--sc-soft), var(--surface) 80%); }
+  .stdx-head strong, #standards-list .std-meta strong, #standards-list td.num:last-child, #standards-list .criteria { color: var(--text); }
+  #standards-list details.std > summary small, #standards-list details.std > summary::after { background-color: var(--surface); }
+  #standards-list .std-meta > div, #standards-list details.std thead th, #standards-list .issue-cell { background: color-mix(in srgb, #254b91 10%, var(--surface)); border-color: var(--line); }
+  #standards-list details.std .table-wrap, #page-standards .level-item { border-color: var(--line); }
+  #standards-list .review-grid > div { background: color-mix(in srgb, #254b91 12%, var(--surface)); }
+  #standards-list .review-grid > div:nth-child(1) { background: color-mix(in srgb, #11857c 14%, var(--surface)); }
+  #standards-list .review-grid > div:nth-child(1) h4 { color: #5fd0c4; }
+  #standards-list .review-grid > div:nth-child(2) { background: color-mix(in srgb, #f47c32 14%, var(--surface)); }
+  #standards-list .review-grid > div:nth-child(2) h4 { color: #ffb184; }
+  #standards-list .review-grid > div:nth-child(3) h4 { color: #9db8ff; }
+}
+.stdx-meta > span:first-child { white-space: nowrap; }
+
+/* ===== หน้ากระบวนการ: แถบ PDCA + การ์ด 6 ขั้น + ปฏิทิน ===== */
+#process-list { display: block; }
+.pdx-legend { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.pdx-ph { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border-radius: 14px;
+  background: color-mix(in srgb, var(--pc) 10%, #fff); border: 1px solid color-mix(in srgb, var(--pc) 28%, #fff); }
+.pdx-ph b { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--pc); color: #fff; font-size: 1.2rem; box-shadow: 0 8px 16px -8px var(--pc); }
+.pdx-ph span { display: flex; flex-direction: column; line-height: 1.35; }
+.pdx-ph strong { font-size: .98rem; color: var(--c-text); }
+.pdx-ph small { font-size: .8rem; color: var(--c-text-2); }
+.pdx-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+#page-process .step { position: relative; overflow: hidden; border-top: 0; padding-top: 1.4rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 7%, #fff), #fff 34%); border: 1px solid color-mix(in srgb, var(--pc) 22%, #fff); }
+#page-process .step::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--pc); }
+#page-process .step-head { margin-bottom: .9rem; }
+#page-process .step-no { width: 2.4rem; height: 2.4rem; border-radius: 12px; font-size: 1.1rem; box-shadow: 0 8px 16px -8px var(--pc); }
+.pdx-ic { margin-left: auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--pc) 12%, #fff); color: var(--pc); }
+.pdx-ic .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#page-process .step h3 { font-size: 1.05rem; line-height: 1.45; }
+#page-process .step ul { list-style: none; padding: 0; display: grid; gap: .35rem; }
+#page-process .step li { position: relative; padding-left: 1.1rem; margin: 0; line-height: 1.55; }
+#page-process .step li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 2px; background: var(--pc); transform: rotate(45deg); }
+#page-process .step dl { margin-top: auto; padding: .8rem .9rem; border: 0; border-radius: 12px; background: #f7f9fd; }
+#page-process .step.is-now { box-shadow: 0 0 0 2px var(--pc), 0 20px 36px -24px color-mix(in srgb, var(--pc) 70%, transparent); }
+#page-process .flow-now { display: inline-block; padding: .1rem .55rem; border-radius: 999px; background: #f47c32; color: #fff; font-size: .72rem; font-weight: 600; line-height: 1.5; }
+
+/* ปฏิทิน: การ์ดตามเส้นเวลา */
+#calendar-list.timeline { border-left: 0; margin-left: 0; position: relative; display: grid; gap: .75rem; padding-left: 1.75rem; }
+#calendar-list.timeline::before { content: ""; position: absolute; left: .55rem; top: .5rem; bottom: .5rem; width: 2px; background: linear-gradient(180deg, var(--ph-P), var(--ph-D) 40%, var(--ph-C) 70%, var(--ph-A)); border-radius: 2px; }
+#calendar-list .tl-item { grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 1.25rem; padding: .9rem 1.2rem; border-radius: 14px; background: var(--surface); border: 1px solid #e3e9f4;
+  box-shadow: 0 14px 30px -28px rgba(20, 43, 89, .5); }
+#calendar-list .tl-item::before { left: calc(-1.75rem + .55rem - 6px); top: 50%; width: 14px; height: 14px; transform: translateY(-50%); border: 3px solid #fff; background: #254b91; box-shadow: 0 0 0 1px #c9d3e6; }
+#calendar-list .tl-period { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; color: #142b59; font-size: 1.02rem; }
+#calendar-list .tl-steps { display: flex; gap: .35rem; margin-bottom: .35rem; }
+#calendar-list .tl-steps .chip { border: 0; padding: .1rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600;
+  background: color-mix(in srgb, var(--pc, #64748b) 13%, #fff); color: color-mix(in srgb, var(--pc, #64748b) 80%, #000); }
+#calendar-list .tl-item.is-now { background: #fff8f0; border-color: #f7c6a3; box-shadow: 0 0 0 1px #f7c6a3, 0 18px 32px -24px rgba(244, 124, 50, .6); }
+#calendar-list .tl-item.is-now::before { background: #f47c32; box-shadow: 0 0 0 4px rgba(244, 124, 50, .22); }
+
+@media (max-width: 1100px) { .pdx-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pdx-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .pdx-steps { grid-template-columns: 1fr; }
+  .pdx-legend { gap: .5rem; }
+  .pdx-ph { padding: .65rem .7rem; gap: .55rem; }
+  .pdx-ph b { width: 34px; height: 34px; font-size: 1rem; }
+  #calendar-list .tl-item { grid-template-columns: 1fr; gap: .3rem; padding: .8rem 1rem; }
+}
+@media (prefers-color-scheme: dark) {
+  .pdx-ph { background: color-mix(in srgb, var(--pc) 16%, var(--surface)); border-color: color-mix(in srgb, var(--pc) 40%, var(--surface)); }
+  .pdx-ph strong, #calendar-list .tl-period { color: var(--text); }
+  #page-process .step { background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 14%, var(--surface)), var(--surface) 34%); border-color: color-mix(in srgb, var(--pc) 35%, var(--surface)); }
+  .pdx-ic { background: color-mix(in srgb, var(--pc) 22%, var(--surface)); }
+  #page-process .step dl { background: color-mix(in srgb, #254b91 12%, var(--surface)); }
+  #calendar-list .tl-item { border-color: var(--line); }
+  #calendar-list .tl-item::before { border-color: var(--surface); }
+  #calendar-list .tl-steps .chip { background: color-mix(in srgb, var(--pc, #64748b) 25%, var(--surface)); color: var(--text); }
+  #calendar-list .tl-item.is-now { background: color-mix(in srgb, #f47c32 12%, var(--surface)); border-color: #9a4a1c; }
+}
+#calendar-list .tl-item::before { box-sizing: border-box; }
+
+/* ===== หน้าคลังหลักฐาน ===== */
+.ev-stats { display: grid; grid-template-columns: 1fr 1.4fr 1.6fr; gap: 1rem; margin: 0 0 1.25rem; }
+.ev-stat { display: flex; flex-direction: column; gap: .2rem; padding: 1.1rem 1.25rem; border-radius: 16px; background: var(--surface); border: 1px solid #e3e9f4;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 14px 30px -26px rgba(20, 43, 89, .45); }
+.ev-stat > span:first-child { font-size: .82rem; color: var(--c-text-2); }
+.ev-stat strong { font-size: 2rem; line-height: 1.1; color: #142b59; font-variant-numeric: tabular-nums; }
+.ev-stat strong small { font-size: 1rem; color: var(--c-text-2); font-weight: 500; }
+.ev-stat > small { font-size: .8rem; color: var(--c-text-2); }
+.ev-total { background: linear-gradient(135deg, #142b59, #254b91); border: 0; }
+.ev-total > span:first-child, .ev-total > small { color: rgba(255, 255, 255, .75); }
+.ev-total strong { color: #fff; }
+.ev-bar { display: block; height: 8px; border-radius: 999px; background: #e9eef7; overflow: hidden; margin: .35rem 0 .1rem; }
+.ev-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f47c32, #f9a76c); min-width: 0; }
+.ev-phases > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-top: .35rem; }
+.ev-ph { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .45rem .6rem; border-radius: 10px; font-weight: 700; font-size: 1.1rem; color: #142b59;
+  background: color-mix(in srgb, var(--pc) 10%, #fff); border: 1px solid color-mix(in srgb, var(--pc) 25%, #fff); font-variant-numeric: tabular-nums; }
+.ev-ph b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--pc); color: #fff; font-size: .85rem; }
+
+#evidence-form { border-top: 4px solid #f47c32; }
+.ev-form-title { display: flex; align-items: center; gap: .55rem; margin: 0 0 .1rem; font-weight: 700; font-size: 1.05rem; color: #142b59; }
+.ev-form-title .icon { width: 22px; height: 22px; padding: 7px; box-sizing: content-box; border-radius: 10px; background: #fff1e6; color: #c9561a; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+#page-evidence .toolbar { padding: .6rem; border-radius: 16px; background: var(--surface); border: 1px solid #e3e9f4; }
+#page-evidence .toolbar input[type=search] { padding-left: 2.4rem; background: #f7f9fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat .85rem center / 18px; }
+.ev-tools-sep { flex: 0 0 1px; align-self: stretch; margin: .2rem .25rem; background: #e3e9f4; }
+#page-evidence .table-wrap { border-radius: 16px; border: 1px solid #e3e9f4; overflow: hidden; }
+#evidence-table thead th { background: #f3f6fb; }
+.ev-empty { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 1rem 0; }
+.ev-empty .icon { width: 30px; height: 30px; padding: 12px; box-sizing: content-box; border-radius: 50%; background: #eef3fc; color: #254b91; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: .35rem; }
+.ev-empty strong { color: var(--c-text); font-size: 1rem; }
+.ev-empty small { color: var(--c-text-2); }
+
+/* ความครบถ้วน */
+#coverage .cov-std { border: 1px solid color-mix(in srgb, var(--sc) 25%, #fff); border-top: 4px solid var(--sc); background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 6%, #fff), #fff 120px); }
+#coverage .cov-std h3 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
+#coverage .cov-std h3 small { font-size: .78rem; font-weight: 500; color: var(--c-text-2); }
+#coverage .ev-bar { height: 6px; margin: 0 0 .8rem; }
+#coverage .ev-bar i { background: var(--sc); }
+#coverage .cov { border-radius: 6px; min-width: 2.3rem; padding: .1rem .3rem; background: #f1f4f9; color: #9aa6b8; }
+#coverage .cov[class*="ph-"] { color: #fff; }
+
+@media (max-width: 900px) { .ev-stats { grid-template-columns: 1fr 1fr; } .ev-phases { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .ev-stat strong { font-size: 1.6rem; } .ev-tools-sep { display: none; } }
+@media (prefers-color-scheme: dark) {
+  .ev-stat { border-color: var(--line); }
+  .ev-stat strong, .ev-ph, .ev-form-title { color: var(--text); }
+  .ev-total strong { color: #fff; }
+  .ev-bar { background: color-mix(in srgb, #254b91 22%, var(--surface)); }
+  .ev-ph { background: color-mix(in srgb, var(--pc) 18%, var(--surface)); border-color: color-mix(in srgb, var(--pc) 40%, var(--surface)); }
+  .ev-form-title .icon { background: color-mix(in srgb, #f47c32 18%, var(--surface)); color: #ffb184; }
+  #page-evidence .toolbar, #page-evidence .table-wrap { border-color: var(--line); }
+  #page-evidence .toolbar input[type=search] { background-color: var(--surface-2); }
+  .ev-tools-sep { background: var(--line); }
+  #evidence-table thead th { background: color-mix(in srgb, #254b91 12%, var(--surface)); }
+  .ev-empty .icon { background: color-mix(in srgb, #254b91 22%, var(--surface)); color: #9db8ff; }
+  .ev-empty strong { color: var(--text); }
+  #coverage .cov-std { border-color: color-mix(in srgb, var(--sc) 35%, var(--surface)); background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 12%, var(--surface)), var(--surface) 120px); }
+  #coverage .cov { background: var(--surface-2); color: var(--muted); }
+}
+#coverage .cov.ph-P { background: var(--P); } #coverage .cov.ph-D { background: var(--D); }
+#coverage .cov.ph-C { background: var(--C); } #coverage .cov.ph-A { background: var(--A); }
+
+/* หน้าโรงเรียน: วิสัยทัศน์และอัตลักษณ์ชุดเดียวกับหน้าแรก บนแผงสีงาช้าง */
+.sch-idn.idn-panel { margin-top: 1.25rem; padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 18px; overflow: hidden; position: relative; isolation: isolate;
+  background: radial-gradient(60% 90% at 100% 50%, rgba(198, 161, 91, .12), rgba(198, 161, 91, 0) 70%), var(--c-ivory); border: 1px solid #f3e3cf; }
+@media (prefers-color-scheme: dark) { .sch-idn.idn-panel { background: color-mix(in srgb, #ef7d32 7%, var(--paper)); border-color: var(--line); } }
+
+/* ===== หน้าโครงการ: ใช้ชุดเดียวกับคลังหลักฐาน ===== */
+.pj-stats { grid-template-columns: 1fr 1.2fr 1.4fr; margin-top: 1.25rem; }
+#page-projects .toolbar { padding: .6rem; border-radius: 16px; background: var(--surface); border: 1px solid #e3e9f4; margin-top: 0; }
+#page-projects .toolbar input[type=search] { padding-left: 2.4rem; background: #f7f9fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat .85rem center / 18px; }
+#page-projects .table-wrap { border-radius: 16px; border: 1px solid #e3e9f4; overflow: hidden; }
+#page-projects .pj-table thead th { background: #f3f6fb; }
+#page-projects .pj-table td.num { font-weight: 600; color: #142b59; font-variant-numeric: tabular-nums; }
+.pj-coverage .cov-std { border: 1px solid color-mix(in srgb, var(--sc) 25%, #fff); border-top: 4px solid var(--sc); background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 6%, #fff), #fff 120px); }
+.pj-coverage .cov-std h3 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
+.pj-coverage .cov-std h3 small { font-size: .78rem; font-weight: 500; color: var(--c-text-2); }
+.pj-coverage .ev-bar { height: 6px; margin: 0 0 .8rem; }
+.pj-coverage .ev-bar i { background: var(--sc); }
+.pj-none { font-size: .78rem; color: #a7b1c2; }
+.pj-coverage .pj-chip { background: color-mix(in srgb, var(--sc) 14%, #fff); color: color-mix(in srgb, var(--sc) 85%, #000); font-weight: 600; }
+@media (max-width: 900px) { .pj-stats { grid-template-columns: 1fr 1fr; } .pj-stats > :last-child { grid-column: 1 / -1; } }
+@media (prefers-color-scheme: dark) {
+  #page-projects .toolbar, #page-projects .table-wrap { border-color: var(--line); }
+  #page-projects .toolbar input[type=search] { background-color: var(--surface-2); }
+  #page-projects .pj-table thead th { background: color-mix(in srgb, #254b91 12%, var(--surface)); }
+  #page-projects .pj-table td.num { color: var(--text); }
+  .pj-coverage .cov-std { border-color: color-mix(in srgb, var(--sc) 35%, var(--surface)); background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 12%, var(--surface)), var(--surface) 120px); }
+  .pj-none { color: var(--muted); }
+  .pj-coverage .pj-chip { background: color-mix(in srgb, var(--sc) 25%, var(--surface)); color: var(--text); }
+}
+
+/* ===== หน้าผลการประเมิน: เข้าชุดหน้ามาตรฐาน ===== */
+#page-assessment .toolbar { justify-content: flex-end; margin: -.25rem 0 0; }
+#as-clear { border-color: #f3c4bd; color: #b4322a; background: #fff; font-size: .88rem; }
+#as-clear:hover { background: #fdf0ee; border-color: #e59a90; }
+.as-progress { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; margin: 1rem 0 0; padding: 1rem 1.25rem; border-radius: 16px;
+  background: linear-gradient(100deg, #142b59, #254b91); color: #fff; box-shadow: 0 18px 34px -24px rgba(20, 43, 89, .8); }
+.as-progress > div { display: flex; flex-direction: column; line-height: 1.3; }
+.as-progress > div span { font-size: .82rem; color: rgba(255, 255, 255, .75); }
+.as-progress strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.as-progress strong small { font-size: .9rem; font-weight: 500; color: rgba(255, 255, 255, .75); }
+.as-progress .ev-bar { height: 10px; margin: 0; background: rgba(255, 255, 255, .16); }
+.as-progress > b { font-size: 1.15rem; font-variant-numeric: tabular-nums; color: #ffc39b; }
+.as-ov-top { display: flex; align-items: center; gap: .6rem; }
+.as-ov .stdx-badge { width: 36px; height: 36px; margin: 0; font-size: 1.05rem; border-radius: 10px; }
+.as-ov[data-sc] { border: 1px solid color-mix(in srgb, var(--sc) 24%, #fff); }
+.as-std[data-sc] .as-std-no { background: var(--sc); color: #fff; border-radius: 12px; box-shadow: 0 8px 16px -8px var(--sc); }
+@media (max-width: 640px) { .as-progress { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; } .as-progress .ev-bar { grid-column: 1 / -1; grid-row: 2; } }
+@media (prefers-color-scheme: dark) {
+  #as-clear { background: var(--surface); border-color: #7a3a33; color: #ff9d92; }
+  #as-clear:hover { background: color-mix(in srgb, #b4322a 14%, var(--surface)); }
+  .as-ov[data-sc] { border-color: color-mix(in srgb, var(--sc) 40%, var(--surface)); }
+  .as-std[data-sc] .as-std-no { background: var(--sc); color: #fff; }
+}
+
+/* ===== หน้ารายงาน SAR: ปกมีตราโรงเรียน + กราฟิกวงโคจร ===== */
+#page-reports .toolbar { padding: .6rem; border-radius: 16px; background: var(--surface); border: 1px solid #e3e9f4; margin-top: 0; }
+.sar-cover {
+  background:
+    url("../img/sch-orbit.svg") no-repeat right -40px top / 420px auto,
+    radial-gradient(70% 140% at 100% 0, rgba(244, 124, 50, .16), rgba(244, 124, 50, 0) 55%),
+    linear-gradient(100deg, #142b59 0%, #1c3770 55%, #254b91 100%);
+}
+.sar-cover-main { display: flex; align-items: center; gap: 1.5rem; min-width: 0; }
+.sar-logo { flex: none; display: block; padding: 10px 12px; border-radius: 18px; background: #fff;
+  box-shadow: 0 0 0 3px var(--c-gold), 0 0 0 8px rgba(255, 255, 255, .1), 0 16px 30px -12px rgba(0, 0, 0, .55); }
+.sar-logo img { display: block; width: 72px; height: auto; }
+.sar-card .as-ov-top { margin-bottom: .1rem; }
+.sar-card .stdx-badge { width: 34px; height: 34px; margin: 0; font-size: 1rem; border-radius: 10px; }
+.sar-card[data-sc] { border: 1px solid color-mix(in srgb, var(--sc) 24%, #fff); }
+@media (max-width: 640px) { .sar-cover-main { flex-direction: column; align-items: flex-start; gap: 1rem; } .sar-logo img { width: 56px; } .sar-cover { background-size: 280px auto, auto, auto; background-position: right -60px top -20px, 0 0, 0 0; } }
+@media (prefers-color-scheme: dark) {
+  #page-reports .toolbar { border-color: var(--line); }
+  .sar-card[data-sc] { border-color: color-mix(in srgb, var(--sc) 40%, var(--surface)); }
+}
+@media print { .sar-logo { box-shadow: 0 0 0 2px var(--c-gold) !important; } }
+@media (min-width: 641px) { .sar-cover { background-position: right -70px top -130px, 0 0, 0 0; background-size: 360px auto, auto, auto; } }

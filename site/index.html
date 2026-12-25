@@ -144,13 +144,13 @@
         <h1>โครงสร้างองค์กรประกันคุณภาพ</h1>
         <p class="lead">คณะกรรมการประเมินคุณภาพภายในขึ้นตรงต่อผู้อำนวยการ และแยกจากคณะทำงานที่ลงมือปฏิบัติ เพื่อให้การประเมินเป็นอิสระ</p>
       </header>
-      <div class="org">
+      <div class="org org2">
         <div class="org-node top">คณะกรรมการสถานศึกษาขั้นพื้นฐาน</div>
         <div class="org-line"></div>
         <div class="org-node lead-node">ผู้อำนวยการโรงเรียน</div>
         <div class="org-split">
-          <div class="org-col">
-            <div class="org-line"></div>
+          <div class="org-col org-lane-do">
+            <p class="org-lane-tag">สายดำเนินงาน</p>
             <div class="org-node">คณะกรรมการอำนวยการประกันคุณภาพ<small>ผอ. + รองผู้อำนวยการทุกกลุ่มบริหาร</small></div>
             <div class="org-line"></div>
             <div class="org-node accent">งานประกันคุณภาพ<small>กลุ่มงานวิชาการ · กลุ่มบริหารวิชาการ</small></div>
@@ -159,8 +159,8 @@
             <div class="org-line"></div>
             <div class="org-node muted">กลุ่มบริหารวิชาการ · กลุ่มบริหารแผนงานและงบประมาณ · กลุ่มบริหารทั่วไป · กลุ่มบริหารกิจการนักเรียน<small><a href="#school">ดูโครงสร้างการบริหารโรงเรียน</a></small></div>
           </div>
-          <div class="org-col side">
-            <div class="org-line"></div>
+          <div class="org-col side org-lane-eval">
+            <p class="org-lane-tag">สายประเมิน · อิสระจากผู้ปฏิบัติ</p>
             <div class="org-node eval">คณะกรรมการประเมินคุณภาพภายใน<small>ครู + ผู้ทรงคุณวุฒิภายนอก</small></div>
             <div class="org-line"></div>
             <div class="org-node">คณะทำงานสารสนเทศและระบบดิจิทัล</div>
@@ -202,7 +202,9 @@
       </header>
       <div class="notice local-only">โหมดทดลอง: ข้อมูลถูกบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น — ใช้ปุ่ม "ส่งออก" เพื่อสำรองหรือส่งต่อ</div>
       <div class="notice remote-only" hidden>ข้อมูลบันทึกลงฐานข้อมูลของโรงเรียน ทุกคนที่เข้าสู่ระบบเห็นข้อมูลชุดเดียวกัน</div>
+      <div class="ev-stats" id="ev-stats" aria-live="polite"></div>
       <form id="evidence-form" class="panel form-grid">
+        <p class="ev-form-title span-2"><svg class="icon" aria-hidden="true"><use href="#i-folder-open"/></svg>เพิ่มหลักฐานใหม่</p>
         <label class="span-2">ชื่อหลักฐาน
           <input name="title" required placeholder="เช่น รายงานผลโครงการค่ายวิทยาศาสตร์ ม.4">
         </label>
@@ -234,6 +236,7 @@
         <select id="ev-filter-phase">
           <option value="">ทุกขั้น</option><option>P</option><option>D</option><option>C</option><option>A</option>
         </select>
+        <span class="ev-tools-sep" aria-hidden="true"></span>
         <button class="btn" id="ev-export-csv" type="button">ส่งออก CSV</button>
         <button class="btn" id="ev-export-json" type="button">ส่งออก JSON</button>
         <label class="btn file-btn" id="ev-import-label">นำเข้า JSON<input id="ev-import" type="file" accept="application/json" hidden></label>

@@ -230,6 +230,19 @@
     return new Set(D.calendar.filter((c) => c.months && inMonths(month, c.months)).flatMap((c) => c.steps));
   }
 
+  // วิสัยทัศน์ + อัตลักษณ์ ใช้ร่วมกันระหว่างหน้าแรกกับหน้าโรงเรียน ("" เมื่อยังไม่มีข้อมูล)
+  function identityHTML() {
+    const sc = D.school;
+    const emphasize = (html, key) => key && html.includes(key) ? html.replace(key, `<em>${key}</em>`) : html;
+    const idn = [["school", "เอกลักษณ์ของโรงเรียน", sc.schoolIdentity], ["graduation-cap", "อัตลักษณ์ของนักเรียน", sc.studentIdentity],
+      ["quote", "คำขวัญ", sc.motto], ["book-open", "ปรัชญา", sc.philosophy]].filter(([, , v]) => v);
+    if (!sc.vision && !idn.length) return "";
+    return `
+      ${sc.vision ? `<figure class="idn-vision"><figcaption>วิสัยทัศน์</figcaption><blockquote>${emphasize(esc(sc.vision), esc(sc.name || ""))}</blockquote></figure>` : ""}
+      ${idn.length ? `<dl class="idn-list">${idn.map(([ic, k, v]) =>
+        `<div><span class="idn-icon" aria-hidden="true"><svg class="icon"><use href="#i-${ic}"/></svg></span><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}`;
+  }
+
   // วงจร PDCA พร้อมตำแหน่งปัจจุบันของปีการศึกษา (คำนวณจากเดือนปัจจุบันกับปฏิทินใน data.js)
   function renderCycle() {
     const month = new Date().getMonth() + 1;
@@ -359,15 +372,9 @@
       </a>`;
     }).join("");
 
-    const sc = D.school;
-    const emphasize = (html, key) => key && html.includes(key) ? html.replace(key, `<em>${key}</em>`) : html;
-    const idn = [["school", "เอกลักษณ์ของโรงเรียน", sc.schoolIdentity], ["graduation-cap", "อัตลักษณ์ของนักเรียน", sc.studentIdentity],
-      ["quote", "คำขวัญ", sc.motto], ["book-open", "ปรัชญา", sc.philosophy]].filter(([, , v]) => v);
-    $("#home-identity-sec").hidden = !sc.vision && !idn.length;
-    $("#home-identity").innerHTML = `
-      ${sc.vision ? `<figure class="idn-vision"><figcaption>วิสัยทัศน์</figcaption><blockquote>${emphasize(esc(sc.vision), esc(D.school.name || ""))}</blockquote></figure>` : ""}
-      ${idn.length ? `<dl class="idn-list">${idn.map(([ic, k, v]) =>
-        `<div><span class="idn-icon" aria-hidden="true"><svg class="icon"><use href="#i-${ic}"/></svg></span><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}`;
+    const idnHtml = identityHTML();
+    $("#home-identity-sec").hidden = !idnHtml;
+    $("#home-identity").innerHTML = idnHtml;
 
     $("#home-stats").innerHTML = [
       ["folder-open", locked ? "—" : ev.length, "หลักฐานในคลัง"],
@@ -457,10 +464,6 @@
       ["เขตพื้นที่บริการ", sc.serviceArea || P["เขตพื้นที่บริการ"]],
       ["ชื่อย่อ", `${P["ชื่อย่อภาษาไทย"] || ""} · ${P["ชื่อย่อภาษาอังกฤษ"] || ""}`],
     ].filter((x) => x[1]);
-    const statements = [
-      ["คำขวัญ", sc.motto], ["ปรัชญา", sc.philosophy],
-      ["เอกลักษณ์ของโรงเรียน", sc.schoolIdentity], ["อัตลักษณ์ของนักเรียน", sc.studentIdentity],
-    ].filter(([, v]) => v);
     // พันธกิจ / ภารกิจ จากหลังบ้าน: ซ่อนหัวข้อเมื่อยังไม่มีรายการ
     const numbered = (title, list) => list.length ? `<h2 class="sch-h2">${title}</h2>
       <ol class="sch-list">${list.map((x) => `<li>${x.code ? `<b>${esc(x.code)}.</b> ` : ""}${esc(x.text)}</li>`).join("")}</ol>` : "";
@@ -480,13 +483,7 @@
         <dl class="sch-stats">${stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       </header>
 
-      <div class="sch-row">
-        <section class="sch-card sch-vision">
-          ${sc.vision ? `<p class="sch-kicker">วิสัยทัศน์</p>
-          <blockquote>${esc(sc.vision)}</blockquote>` : ""}
-          <dl class="sch-statements">${statements.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-        </section>
-      </div>
+      ${(() => { const h = identityHTML(); return h ? `<section class="sch-idn idn-panel" aria-label="วิสัยทัศน์และอัตลักษณ์">${h}</section>` : ""; })()}
 
       <h2 class="sch-h2">สัญลักษณ์ประจำโรงเรียน</h2>
       <div class="sch-symbols">
@@ -546,7 +543,7 @@
   // ---------- โครงสร้าง ----------
   function renderStructure() {
     $("#org-standards").innerHTML = D.standards.map((s) =>
-      `<div class="org-node small" ${scAttr(s)}>คณะทำงานมาตรฐานที่ ${s.code}<small>${esc(s.name)}</small></div>`).join("");
+      `<div class="org-node small" ${scAttr(s)}><b class="org-no">${s.code}</b><span class="org-k">คณะทำงาน</span><strong>มาตรฐานที่ ${s.code}</strong><small>${esc(s.name)}</small></div>`).join("");
     $("#roles-table tbody").innerHTML = D.roles.map((r) =>
       `<tr><th scope="row">${esc(r.unit)}</th><td>${esc(r.duty)}</td><td>${esc(r.output)}</td></tr>`).join("");
   }
@@ -573,9 +570,17 @@
           <td class="num ${below ? "below" : ""}" data-label="ผลปี ${PY}">${ind.prev == null ? `<span class="hint">ตัวชี้วัดใหม่</span>` : fmtInd(ind, ind.prev)}</td></tr>`;
       }).join("");
     };
-    $("#standards-list").innerHTML = D.standards.map((s) => `
-      <details class="panel std" ${scAttr(s)} ${s.code === "1" ? "open" : ""}>
-        <summary><span class="std-no">มาตรฐานที่ ${s.code}</span> ${esc(s.name)} <small>${s.issues.length} ประเด็น</small></summary>
+    // การ์ดสรุปบนสุด: กดแล้วเปิดมาตรฐานนั้นและเลื่อนไปหา
+    const nav = `<nav class="stdx-nav" aria-label="เลือกมาตรฐาน">${D.standards.map((s) => `
+      <button type="button" class="stdx-card" ${scAttr(s)} data-std="${esc(s.code)}">
+        <b class="stdx-badge">${esc(s.code)}</b>
+        <span class="std-no">มาตรฐานที่ ${esc(s.code)}</span>
+        <strong>${esc(s.name)}</strong>
+        <span class="stdx-meta"><span>${s.issues.length} ประเด็น</span>${s.prev ? levelBadge(s.prev.level) : ""}</span>
+      </button>`).join("")}</nav>`;
+    $("#standards-list").innerHTML = nav + D.standards.map((s) => `
+      <details class="panel std" id="std-${esc(s.code)}" ${scAttr(s)} ${s.code === "1" ? "open" : ""}>
+        <summary><b class="stdx-badge">${esc(s.code)}</b><span class="stdx-head"><span class="std-no">มาตรฐานที่ ${s.code}</span><strong>${esc(s.name)}</strong></span><small>${s.issues.length} ประเด็น</small></summary>
         <div class="std-meta">
           <div><span class="meta-k">ค่าเป้าหมายปี ${AY}</span><strong>${esc(s.targetText || "—")}</strong></div>
           <div><span class="meta-k">นวัตกรรม/วิธีปฏิบัติที่เป็นเลิศ</span><strong>${esc(s.model || "—")}</strong></div>
@@ -588,6 +593,13 @@
         ${s.review ? `<div class="review"><p class="review-title">สรุปจาก SAR ปีการศึกษา ${PY}</p>
           <div class="review-grid">${list("จุดเด่น", s.review.strengths)}${list("จุดที่ควรพัฒนา", s.review.improve)}${list("ข้อเสนอแนะ", s.review.suggest)}</div></div>` : ""}
       </details>`).join("");
+
+    $$(".stdx-card").forEach((btn) => btn.addEventListener("click", () => {
+      const d = document.getElementById(`std-${btn.dataset.std}`);
+      if (!d) return;
+      d.open = true;
+      d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }));
 
     // เกณฑ์ระดับคุณภาพ สร้างจากค่าเกณฑ์ของแต่ละมาตรฐานในปีที่แสดง
     const legendLine = (s, lv) => {
@@ -617,19 +629,36 @@
 
   // ---------- กระบวนการ ----------
   function renderProcess() {
-    $("#process-list").innerHTML = D.pdca.map((p) => `
-      <div class="panel step">
-        <div class="step-head"><span class="step-no">${p.step}</span><span class="phase ph-${p.phase}">${p.phase} ${PHASE_NAME[p.phase]}</span></div>
+    const active = currentSteps();
+    const month = new Date().getMonth() + 1;
+    const phaseOf = Object.fromEntries(D.pdca.map((p) => [p.step, p.phase]));
+    const now = `<span class="flow-now">ช่วงนี้</span>`;
+
+    // แถบ PDCA: ขั้นที่อยู่ในแต่ละ phase อ่านจาก D.pdca
+    const legend = ["P", "D", "C", "A"].map((ph) => {
+      const steps = D.pdca.filter((p) => p.phase === ph).map((p) => p.step);
+      if (!steps.length) return "";
+      const range = steps.length > 1 ? `${steps[0]}–${steps[steps.length - 1]}` : `${steps[0]}`;
+      return `<li class="pdx-ph" style="--pc: var(--ph-${ph})"><b>${ph}</b><span><strong>${PHASE_NAME[ph]}</strong><small>ขั้นที่ ${range}</small></span></li>`;
+    }).join("");
+
+    $("#process-list").innerHTML = `<ol class="pdx-legend" aria-label="วงจร PDCA">${legend}</ol>
+      <div class="pdx-steps">${D.pdca.map((p) => `
+      <div class="panel step${active.has(p.step) ? " is-now" : ""}">
+        <div class="step-head"><span class="step-no">${p.step}</span><span class="phase ph-${p.phase}">${p.phase} ${PHASE_NAME[p.phase]}</span>${active.has(p.step) ? now : ""}<span class="pdx-ic" aria-hidden="true"><svg class="icon"><use href="#i-${STEP_ICON[p.step] || "workflow"}"/></svg></span></div>
         <h3>${esc(p.title)}</h3>
         <ul>${p.tasks.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
         <dl><dt>ผู้รับผิดชอบ</dt><dd>${esc(p.owner)}</dd><dt>ผลผลิต</dt><dd>${esc(p.output)}</dd></dl>
-      </div>`).join("");
+      </div>`).join("")}</div>`;
 
-    $("#calendar-list").innerHTML = D.calendar.map((c) => `
-      <div class="tl-item">
-        <div class="tl-period">${esc(c.period)}</div>
-        <div class="tl-body"><div class="tl-steps">${c.steps.map((s) => `<span class="chip">ขั้นที่ ${s}</span>`).join("")}</div>${esc(c.activity)}</div>
-      </div>`).join("");
+    $("#calendar-list").innerHTML = D.calendar.map((c) => {
+      const isNow = c.months && inMonths(month, c.months);
+      return `
+      <div class="tl-item${isNow ? " is-now" : ""}">
+        <div class="tl-period">${esc(c.period)}${isNow ? now : ""}</div>
+        <div class="tl-body"><div class="tl-steps">${c.steps.map((s) => `<span class="chip"${phaseOf[s] ? ` style="--pc: var(--ph-${phaseOf[s]})"` : ""}>ขั้นที่ ${s}</span>`).join("")}</div>${esc(c.activity)}</div>
+      </div>`;
+    }).join("");
   }
 
   // ---------- คลังหลักฐาน ----------
@@ -727,10 +756,25 @@
         <td>${esc(e.owner)}</td>
         <td>${canDelete(e) ? `<button class="link danger" data-del="${esc(e.id)}" type="button">ลบ</button>` : ""}</td>
       </tr>`).join("")
-      : `<tr><td colspan="6" class="empty">${all.length ? "ไม่พบหลักฐานตามเงื่อนไข" : "ยังไม่มีหลักฐาน"}</td></tr>`;
+      : `<tr><td colspan="6" class="empty"><span class="ev-empty"><svg class="icon" aria-hidden="true"><use href="#i-folder-open"/></svg><strong>${all.length ? "ไม่พบหลักฐานตามเงื่อนไข" : "ยังไม่มีหลักฐาน"}</strong><small>${all.length ? "ลองเปลี่ยนคำค้นหรือตัวกรอง" : "เพิ่มหลักฐานชิ้นแรกจากฟอร์มด้านบน"}</small></span></td></tr>`;
+
+    // แถบสรุป: นับจากหลักฐานจริงทั้งหมด (ไม่ขึ้นกับตัวกรอง)
+    const issues = D.standards.flatMap((s) => s.issues);
+    const covered = issues.filter((i) => all.some((e) => e.issue === i.code)).length;
+    const pct = issues.length ? Math.round((covered / issues.length) * 100) : 0;
+    $("#ev-stats").innerHTML = `
+      <div class="ev-stat ev-total"><span>หลักฐานทั้งหมด</span><strong>${all.length}</strong><small>รายการ</small></div>
+      <div class="ev-stat ev-cover"><span>ประเด็นที่มีหลักฐานแล้ว</span><strong>${covered}<small> / ${issues.length}</small></strong>
+        <span class="ev-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="ร้อยละประเด็นที่มีหลักฐาน"><i style="width:${pct}%"></i></span><small>ร้อยละ ${pct}</small></div>
+      <div class="ev-stat ev-phases"><span>แยกตามขั้น PDCA</span><div>${["P", "D", "C", "A"].map((p) =>
+        `<span class="ev-ph" style="--pc: var(--ph-${p})"><b>${p}</b>${all.filter((e) => e.phase === p).length}</span>`).join("")}</div></div>`;
 
     $("#coverage").innerHTML = D.standards.map((s) => `
-      <div class="panel cov-std" ${scAttr(s)}><h3>มาตรฐานที่ ${s.code}</h3>
+      <div class="panel cov-std" ${scAttr(s)}>${(() => {
+        const done = s.issues.filter((i) => all.some((e) => e.issue === i.code)).length;
+        return `<h3><span>มาตรฐานที่ ${s.code}</span><small>${done}/${s.issues.length} ประเด็น</small></h3>
+        <span class="ev-bar" aria-hidden="true"><i style="width:${s.issues.length ? Math.round(done / s.issues.length * 100) : 0}%"></i></span>`;
+      })()}
         ${s.issues.map((i) => {
           const mine = all.filter((e) => e.issue === i.code);
           return `<div class="cov-row" title="${esc(i.name)}"><span class="code">${i.code}</span>
@@ -800,7 +844,7 @@
       const done = s.issues.filter((i) => issueLevel(i)).length;
       const on = s.code === curStd;
       return `<div class="as-ov lv${ss.level || 0} ${on ? "on" : ""}" ${scAttr(s)} role="button" tabindex="0" aria-pressed="${on}" ${s.issues.length ? `data-pick-std="${esc(s.code)}"` : ""}>
-        <span class="as-ov-no">มาตรฐานที่ ${s.code}</span>
+        <span class="as-ov-top"><b class="stdx-badge" aria-hidden="true">${esc(s.code)}</b><span class="as-ov-no">มาตรฐานที่ ${s.code}</span></span>
         <strong>${esc(s.name)}</strong>
         <span class="as-ov-row">${levelBadge(ss.level)}<small>${esc(ss.label || "")}</small></span>
         ${meter(ss.level)}
@@ -828,7 +872,16 @@
       </div>
     </div>`;
 
-    $("#assessment-list").innerHTML = `<p class="as-ov-hint">คลิกเลือกมาตรฐาน แล้วเลือกประเด็นพิจารณาที่จะกรอกผล</p><div class="as-overview">${overview}</div>` + [s].map((s) => `
+    // ความคืบหน้ารวม: จำนวนประเด็นที่ได้ระดับแล้ว จากทุกมาตรฐาน
+    const doneAll = all.filter((x) => issueLevel(x.i)).length;
+    const pctAll = Math.round((doneAll / all.length) * 100);
+    const progress = `<div class="as-progress">
+      <div><span>ความคืบหน้าการประเมินทั้งหมด</span><strong>${doneAll}<small> / ${all.length} ประเด็น</small></strong></div>
+      <span class="ev-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctAll}" aria-label="ร้อยละประเด็นที่ประเมินแล้ว"><i style="width:${pctAll}%"></i></span>
+      <b>${pctAll}%</b>
+    </div>`;
+
+    $("#assessment-list").innerHTML = `${progress}<p class="as-ov-hint">คลิกเลือกมาตรฐาน แล้วเลือกประเด็นพิจารณาที่จะกรอกผล</p><div class="as-overview">${overview}</div>` + [s].map((s) => `
       <div class="as-std" ${scAttr(s)} data-std="${s.code}">
         <header class="as-head">
           <span class="as-std-no">${s.code}</span>
@@ -970,11 +1023,14 @@
 
     $("#sar").innerHTML = `
       <header class="sar-cover">
-        <div>
+        <div class="sar-cover-main">
+          <span class="sar-logo"><img src="assets/img/school-logo.png" width="320" height="483" alt=""></span>
+          <div>
           <p class="sar-eyebrow">Self-Assessment Report · ฉบับร่าง</p>
           <h2>รายงานผลการประเมินตนเองของสถานศึกษา</h2>
           <p class="sar-school">${esc(m.school)}</p>
           <p class="sar-year">ปีการศึกษา ${esc(m.year)}</p>
+          </div>
         </div>
         <dl class="sar-kpi">
           <div><dt>มาตรฐานที่ประเมินแล้ว</dt><dd>${doneStd}<small>/${m.standards.length}</small></dd></div>
@@ -986,7 +1042,7 @@
       <h3 class="sar-h">สรุปผลการประเมินรายมาตรฐาน</h3>
       <div class="sar-cards">${m.standards.map((s) => `
         <div class="sar-card lv${s.level || 0}" ${scAttr(s)} role="link" tabindex="0" data-jump="sar-std-${esc(s.code)}">
-          <span class="sar-card-no">มาตรฐานที่ ${esc(s.code)}</span>
+          <span class="as-ov-top"><b class="stdx-badge" aria-hidden="true">${esc(s.code)}</b><span class="sar-card-no">มาตรฐานที่ ${esc(s.code)}</span></span>
           <strong class="sar-card-name">${esc(s.name)}</strong>
           <span class="sar-card-level">${levelBadge(s.level)}</span>
           ${meter(s.level)}

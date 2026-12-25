@@ -77,7 +77,18 @@
           <button type="button" class="${st.mine ? "" : "on"}" data-act="all" aria-pressed="${!st.mine}">ทั้งโรงเรียน</button>
         </div>
       </div>
-      <p class="pj-sum">${rows.length} โครงการ · งบประมาณรวม <strong>${money(sum)}</strong> บาท</p>
+      ${(() => {
+        // แถบสรุป: จำนวน/งบ ตามรายการที่แสดง, ความครอบคลุมนับจากโครงการทั้งโรงเรียน
+        const issues = cfg.standards.flatMap((s) => s.issues);
+        const covered = issues.filter((i) => byIssue[i.code]).length;
+        const pct = issues.length ? Math.round((covered / issues.length) * 100) : 0;
+        return `<div class="ev-stats pj-stats" aria-live="polite">
+        <div class="ev-stat ev-total"><span>${st.mine ? "โครงการของฉัน" : "โครงการทั้งโรงเรียน"}</span><strong>${rows.length}</strong><small>โครงการ</small></div>
+        <div class="ev-stat"><span>งบประมาณรวม</span><strong>${money(sum)}</strong><small>บาท</small></div>
+        <div class="ev-stat"><span>ประเด็นที่มีโครงการรองรับ</span><strong>${covered}<small> / ${issues.length}</small></strong>
+          <span class="ev-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="ร้อยละประเด็นที่มีโครงการรองรับ"><i style="width:${pct}%"></i></span><small>ร้อยละ ${pct}</small></div>
+      </div>`;
+      })()}
       <div class="table-wrap"><table class="pj-table">
         <thead><tr><th>รหัสกิจกรรม</th><th>กิจกรรม / โครงการ</th><th>ผู้รับผิดชอบ</th><th class="num">งบประมาณ</th><th>ประเด็นที่สอดคล้อง</th><th></th></tr></thead>
         <tbody>${rows.length ? rows.map((p) => `<tr>
@@ -91,17 +102,21 @@
             <button class="link" type="button" data-act="word" data-id="${esc(p.id)}">Word</button>
             ${canEdit(p) ? `<button class="link danger" type="button" data-act="del" data-id="${esc(p.id)}">ลบ</button>` : ""}
           </td></tr>`).join("")
-        : `<tr><td colspan="6" class="empty">${st.list == null ? "กำลังโหลด…" : st.mine && all.length ? "ยังไม่มีโครงการของคุณ — กด “ทั้งโรงเรียน” เพื่อดูของทุกคน" : "ยังไม่มีโครงการ"}</td></tr>`}</tbody>
+        : `<tr><td colspan="6" class="empty">${st.list == null ? "กำลังโหลด…" : `<span class="ev-empty"><svg class="icon" aria-hidden="true"><use href="#i-clipboard-list"/></svg><strong>${st.mine && all.length ? "ยังไม่มีโครงการของคุณ" : "ยังไม่มีโครงการ"}</strong><small>${st.mine && all.length ? "กด “ทั้งโรงเรียน” เพื่อดูของทุกคน" : can("project:add") ? "กด “+ สร้างโครงการ” เพื่อเริ่มเขียนโครงการแรก" : "เมื่อมีการบันทึกโครงการ จะแสดงที่นี่"}</small></span>`}</td></tr>`}</tbody>
       </table></div>
 
       <h2>โครงการที่รองรับแต่ละประเด็นพิจารณา</h2>
       <p class="muted">นับจากโครงการทั้งโรงเรียนที่ติ๊กประเด็นไว้ในข้อ “ความสอดคล้อง”</p>
-      <div class="coverage">${cfg.standards.map((s) => `
-        <div class="panel cov-std" data-sc="${(((parseInt(s.code, 10) || 1) - 1) % 4) + 1}"><h3>มาตรฐานที่ ${esc(s.code)}</h3>
+      <div class="coverage pj-coverage">${cfg.standards.map((s) => `
+        <div class="panel cov-std" data-sc="${(((parseInt(s.code, 10) || 1) - 1) % 4) + 1}">${(() => {
+          const done = s.issues.filter((i) => byIssue[i.code]).length;
+          return `<h3><span>มาตรฐานที่ ${esc(s.code)}</span><small>${done}/${s.issues.length} ประเด็น</small></h3>
+          <span class="ev-bar" aria-hidden="true"><i style="width:${s.issues.length ? Math.round(done / s.issues.length * 100) : 0}%"></i></span>`;
+        })()}
           ${s.issues.map((i) => {
             const ps = byIssue[i.code] || [];
             return `<div class="cov-row pj-cov" title="${esc(i.name)}"><span class="code">${esc(i.code)}</span>
-              <span class="pj-chips">${ps.length ? ps.map((p) => `<span class="pj-chip" title="${esc(title(p.data))}">${esc(p.data.activity.code || p.data.activity.name || p.data.name)}</span>`).join("") : `<span class="muted">ยังไม่มี</span>`}</span></div>`;
+              <span class="pj-chips">${ps.length ? ps.map((p) => `<span class="pj-chip" title="${esc(title(p.data))}">${esc(p.data.activity.code || p.data.activity.name || p.data.name)}</span>`).join("") : `<span class="pj-none">ยังไม่มี</span>`}</span></div>`;
           }).join("")}
         </div>`).join("")}</div>`;
   }
