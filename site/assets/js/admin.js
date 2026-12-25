@@ -200,6 +200,9 @@
       + navBtn(x.key, x.no, STATUS[M.sectionStatus(savedCfg, x.key, yearSaved)])).join("");
     const others = navBtn("documents", null, STATUS[M.sectionStatus(savedCfg, "documents", yearSaved)])
       + (hasUsers() ? navBtn("users", null, null) : "");
+    const numbered = M.SECTIONS.filter((x) => x.no);
+    const nSaved = numbered.filter((x) => M.sectionStatus(savedCfg, x.key, yearSaved) === "saved").length;
+    const pSaved = Math.round((nSaved / numbered.length) * 100);
     const editing = st.tab !== "years" && st.tab !== "users";
     const desc = DESC[st.tab];
     root.innerHTML = `
@@ -210,12 +213,14 @@
             <select data-act="edit-year">${Y.years.map((y) => `<option value="${esc(y.year)}" ${y.year === st.year ? "selected" : ""}>${esc(y.year)}</option>`).join("")}</select>
             <small>${st.year === Y.active ? "เป็นปีปัจจุบันของเว็บไซต์" : "ไม่ใช่ปีปัจจุบันของเว็บไซต์"}</small>
           </label>
+          <div class="adm-prog"><span>บันทึกแล้ว <b>${nSaved}</b>/${numbered.length} ขั้นตอน</span>
+            <div class="ev-bar" role="progressbar" aria-label="ขั้นตอนที่บันทึกแล้ว" aria-valuemin="0" aria-valuemax="${numbered.length}" aria-valuenow="${nSaved}"><i style="width:${pSaved}%"></i></div></div>
           <nav class="adm-nav" role="tablist" aria-label="ขั้นตอนของหลังบ้าน">${steps}<p class="adm-nav-sep">อื่น ๆ</p>${others}</nav>
         </aside>
 
         <section class="adm-main">
           <header class="adm-head">
-            <div class="adm-head-text"><h2>${M.sectionOf(st.tab) && M.sectionOf(st.tab).no ? `${M.sectionOf(st.tab).no}. ` : ""}${esc(title(st.tab))}</h2><p>${desc}</p></div>
+            <div class="adm-head-text"><h2>${M.sectionOf(st.tab) && M.sectionOf(st.tab).no ? `<b class="adm-head-no" aria-hidden="true">${M.sectionOf(st.tab).no}</b><span class="sr-only">${M.sectionOf(st.tab).no}. </span>` : ""}${esc(title(st.tab))}</h2><p>${desc}</p></div>
             ${editing ? `<div class="adm-head-actions">
               <span class="adm-dirty" id="adm-dirty" ${curDirty() ? "" : "hidden"}>ยังไม่บันทึก</span>
               <button type="button" class="btn" data-act="discard">ยกเลิกการแก้ไข</button>
@@ -309,21 +314,21 @@
 
         ${card("เครื่องมือข้อมูล", `
           <div class="tool-row">
-            <div><strong>ดาวน์โหลดข้อมูลและรายงานปี ${esc(st.year)}</strong><small>Excel: มาตรฐาน ตัวชี้วัด ค่าเป้าหมาย ผลการประเมิน หลักฐาน เป้าหมาย และกลยุทธ์ แยกแท็บ · Word: ร่างรายงาน SAR ฟอนต์ TH Sarabun New</small></div>
+            <span class="tool-ic" aria-hidden="true"><svg class="icon"><use href="#i-file-text"/></svg></span><div><strong>ดาวน์โหลดข้อมูลและรายงานปี ${esc(st.year)}</strong><small>Excel: มาตรฐาน ตัวชี้วัด ค่าเป้าหมาย ผลการประเมิน หลักฐาน เป้าหมาย และกลยุทธ์ แยกแท็บ · Word: ร่างรายงาน SAR ฟอนต์ TH Sarabun New</small></div>
             <div class="tool-btns">
               <button type="button" class="btn small primary" data-act="dl-excel">Excel</button>
               <button type="button" class="btn small primary" data-act="dl-word">Word (SAR)</button>
             </div>
           </div>
           <div class="tool-row">
-            <div><strong>ค่าตั้งค่าปี ${esc(st.year)}</strong><small>ส่งออกเป็นไฟล์ หรือนำเข้าแทนค่าตั้งค่าทั้งปี (นำเข้าแล้วบันทึกทันที)</small></div>
+            <span class="tool-ic" aria-hidden="true"><svg class="icon"><use href="#i-settings"/></svg></span><div><strong>ค่าตั้งค่าปี ${esc(st.year)}</strong><small>ส่งออกเป็นไฟล์ หรือนำเข้าแทนค่าตั้งค่าทั้งปี (นำเข้าแล้วบันทึกทันที)</small></div>
             <div class="tool-btns">
               <button type="button" class="btn small" data-act="export">ส่งออก JSON</button>
               <label class="btn small file-btn">นำเข้า JSON<input type="file" accept="application/json" data-act="import" hidden></label>
             </div>
           </div>
           <div class="tool-row">
-            <div><strong>สำรองข้อมูลทั้งหมด</strong><small>ค่าตั้งค่า ผลการประเมิน ระดับที่ตัดสิน บันทึก และรายการหลักฐาน ในไฟล์เดียว</small></div>
+            <span class="tool-ic" aria-hidden="true"><svg class="icon"><use href="#i-shield-check"/></svg></span><div><strong>สำรองข้อมูลทั้งหมด</strong><small>ค่าตั้งค่า ผลการประเมิน ระดับที่ตัดสิน บันทึก และรายการหลักฐาน ในไฟล์เดียว</small></div>
             <div class="tool-btns">
               <select id="backup-year" aria-label="ปีการศึกษาที่จะสำรอง"><option value="">ทุกปีการศึกษา</option>${Y.years.map((y) => `<option value="${esc(y.year)}">ปี ${esc(y.year)}</option>`).join("")}</select>
               <button type="button" class="btn small primary" data-act="backup">ดาวน์โหลด</button>

@@ -2469,3 +2469,32 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
 }
 @media print { .sar-logo { box-shadow: 0 0 0 2px var(--c-gold) !important; } }
 @media (min-width: 641px) { .sar-cover { background-position: right -70px top -130px, 0 0, 0 0; background-size: 360px auto, auto, auto; } }
+
+/* ===== หลังบ้าน: ความคืบหน้า หัวขั้นตอน การ์ดปี เครื่องมือ ===== */
+.adm-prog { padding: .8rem 1rem; border-radius: 12px; background: var(--surface); border: 1px solid #e3e9f4; font-size: .84rem; color: var(--muted); }
+.adm-prog b { color: var(--c-orange-ink); font-size: 1.05rem; }
+.adm-prog .ev-bar { margin: .45rem 0 0; }
+@media (min-width: 1081px) {
+  .adm-prog { margin: .2rem .6rem .4rem; padding: .7rem 0 .9rem; border: 0; border-bottom: 1px solid rgba(243, 241, 234, .14); border-radius: 0; background: transparent; color: var(--on-ink-muted); }
+  .adm-prog b { color: #f9a76c; }
+  .adm-prog .ev-bar { background: rgba(243, 241, 234, .14); }
+}
+.adm-head h2 { display: flex; align-items: center; gap: .7rem; }
+.adm-head-no { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #f47c32, #c9561a); color: #fff; font-size: 1.15rem; box-shadow: 0 8px 16px -8px #c9561a; }
+/* การ์ดปี: ปุ่มลงแถวล่าง ไม่บีบข้อความ */
+.year-item { grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1.1rem; padding: 1rem 1.15rem; border-radius: 14px; }
+.year-num { padding-right: 1.1rem; border-right: 2px solid color-mix(in srgb, var(--c-orange) 35%, transparent); color: var(--c-navy); }
+.year-tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+.year-acts { grid-column: 1 / -1; justify-content: flex-start; padding-top: .7rem; margin-top: .2rem; border-top: 1px dashed var(--line); }
+.year-acts .icon-btn.danger { margin-left: auto; }
+/* แถวเครื่องมือมีไอคอน */
+.tool-row > .tool-ic + div { display: grid; gap: .15rem; min-width: 200px; flex: 1; }
+.tool-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: #eef3fb; color: var(--c-blue); }
+.tool-ic .icon { width: 20px; height: 20px; }
+@media (prefers-color-scheme: dark) {
+  .adm-prog { border-color: var(--line); }
+  .year-num { color: var(--text); }
+  .tool-ic { background: color-mix(in srgb, var(--c-blue) 30%, var(--surface)); color: #c9d8f5; }
+}
+@media (max-width: 640px) { .adm-head-no { width: 34px; height: 34px; font-size: 1rem; } }
+.tool-ic ~ .tool-btns { padding-left: calc(40px + 1rem); }
