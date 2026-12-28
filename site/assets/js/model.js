@@ -34,6 +34,16 @@
       pf[k] = Array.isArray(pf[k]) ? pf[k] : [];
       pf[k].forEach((x) => { if (!x.id) x.id = k[0] + uid(); x.code = String(x.code || ""); x.text = String(x.text || ""); });
     });
+    // โครงสร้างการบริหารโรงเรียน (หลังบ้านขั้น 9): config ที่ยังไม่มีคีย์ใช้ผังจาก data.js
+    const as = cfg.adminStructure && typeof cfg.adminStructure === "object" ? cfg.adminStructure : clone(D.admin);
+    const strs = (a) => (Array.isArray(a) ? a.map((x) => String(x ?? "")) : []);
+    cfg.adminStructure = {
+      head: String(as.head ?? ""), boards: strs(as.boards), partners: strs(as.partners),
+      groups: (Array.isArray(as.groups) ? as.groups : []).map((g) => ({
+        name: String((g && g.name) || ""),
+        sections: (Array.isArray(g && g.sections) ? g.sections : []).map((x) => ({ name: String((x && x.name) || ""), units: strs(x && x.units) })),
+      })),
+    };
     cfg.goals.forEach((g, k) => { if (!g.id) g.id = "g" + (k + 1) + uid(); });
     cfg.strategies.forEach((s, k) => {
       if (!s.id) s.id = "s" + (k + 1) + uid();
@@ -115,7 +125,8 @@
     { key: "goals", no: 6, title: "อุดมการณ์และเป้าหมาย", paths: ["goals"] },
     { key: "tasks", no: 7, title: "ภารกิจ", paths: ["profile.tasks"] },
     { key: "strategies", no: 8, title: "กลยุทธ์", paths: ["strategies"] },
-    { key: "standards", no: 9, title: "มาตรฐานการศึกษา", paths: ["standards", "announce"] },
+    { key: "adminStructure", no: 9, title: "โครงสร้างการบริหาร", paths: ["adminStructure"] },
+    { key: "standards", no: 10, title: "มาตรฐานการศึกษา", paths: ["standards", "announce"] },
     { key: "documents", no: null, title: "เอกสาร", paths: ["documents"] },
   ];
   const sectionOf = (key) => SECTIONS.find((s) => s.key === key);

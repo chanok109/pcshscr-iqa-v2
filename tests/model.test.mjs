@@ -51,7 +51,11 @@ assert.equal(M.sectionStatus(cfg, "tasks", true), "empty");
 assert.equal(M.sectionStatus(cfg, "vision", false), "default");
 assert.equal(M.sectionStatus(M.seedYear(), "standards", true), "saved");
 
-assert.deepEqual(plain(M.SECTIONS.map((s) => s.no)), [1, 2, 3, 4, 5, 6, 7, 8, 9, null]);
+assert.deepEqual(plain(M.SECTIONS.map((s) => s.no)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null]);
+// โครงสร้างการบริหาร: config เก่าที่ไม่มีคีย์ได้ผังจาก data.js, ค่าที่บันทึกแล้วคงไว้และจัดรูปให้ครบ
+assert.equal(M.normalizeYear({}).adminStructure.groups.length, 4);
+const asx = M.normalizeYear({ adminStructure: { head: "ผอ.", boards: ["ก"], groups: [{ name: "กลุ่ม", sections: [{ name: "งาน" }] }] } }).adminStructure;
+assert.deepEqual(plain(asx), { head: "ผอ.", boards: ["ก"], partners: [], groups: [{ name: "กลุ่ม", sections: [{ name: "งาน", units: [] }] }] });
 // การเชื่อมกลยุทธ์ที่อ้างถึงเป้าหมาย/มาตรฐานที่ถูกลบแล้ว ถูกตัดทิ้งตอน normalize (ลบในขั้น 6/9 แล้วบันทึกเฉพาะขั้นนั้นได้)
 const linked = M.normalizeYear({ goals: [{ id: "g1", code: "1", text: "x" }], standards: [{ code: "1", issues: [] }],
   strategies: [{ id: "s1", code: "1", name: "y", goals: ["g1", "gone"], standards: ["1", "9"] }] });

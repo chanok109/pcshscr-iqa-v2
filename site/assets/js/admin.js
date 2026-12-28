@@ -1,5 +1,5 @@
 /*
- * ระบบหลังบ้าน: 9 ขั้นตามลำดับ (ปีการศึกษา → เอกลักษณ์ → … → มาตรฐานการศึกษา) + เอกสาร ผู้ใช้
+ * ระบบหลังบ้าน: 10 ขั้นตามลำดับ (ปีการศึกษา → เอกลักษณ์ → … → โครงสร้างการบริหาร → มาตรฐานการศึกษา) + เอกสาร ผู้ใช้
  * แต่ละขั้นแก้บน "ฉบับร่าง" แล้วกดบันทึกเฉพาะขั้นนั้น (ดึงค่าล่าสุดจากฐานข้อมูล แทนเฉพาะส่วนนั้น แล้วบันทึกทั้งก้อน)
  */
 (function () {
@@ -18,7 +18,7 @@
   };
   const UNITS = ["%", "คน", "ผลงาน", "รางวัล", "ครั้ง/ปี", "ทุน", "เครือข่าย", "ชิ้น", "เรื่อง"];
 
-  const st = { sub: "std", tab: "years", users: null, year: null, draft: null, saved: "", errors: [], std: 0, open: new Set(["iss-0-0"]), bound: false };
+  const st = { asView: "groups", asG: 0, asS: 0, sub: "std", tab: "years", users: null, year: null, draft: null, saved: "", errors: [], std: 0, open: new Set(["iss-0-0"]), bound: false };
 
   // ---------------------------------------------------------------- helpers
   const isDirty = () => Boolean(st.draft) && JSON.stringify(st.draft) !== st.saved;
@@ -86,6 +86,17 @@
     if (on("missions")) lines(cfg.profile.missions, "พันธกิจ");
     if (on("goals")) lines(cfg.goals, "เป้าหมาย");
     if (on("tasks")) lines(cfg.profile.tasks, "ภารกิจ");
+    if (on("adminStructure")) {
+      const a = cfg.adminStructure;
+      if (!String(a.head || "").trim()) errs.push("ยังไม่ได้กรอกตำแหน่งผู้บริหารสูงสุด");
+      a.groups.forEach((g, k) => {
+        if (!String(g.name || "").trim()) errs.push(`กลุ่มบริหารลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อกลุ่ม`);
+        g.sections.forEach((x, j) => {
+          if (!String(x.name || "").trim()) errs.push(`กลุ่มบริหารลำดับที่ ${k + 1} กลุ่มงานที่ ${j + 1}: ยังไม่ได้กรอกชื่อกลุ่มงาน`);
+          x.units.forEach((u, n) => { if (!String(u || "").trim()) errs.push(`กลุ่มบริหารลำดับที่ ${k + 1} กลุ่มงานที่ ${j + 1} งานที่ ${n + 1}: ยังไม่ได้กรอกชื่องาน`); });
+        });
+      });
+    }
     if (on("strategies")) cfg.strategies.forEach((s, k) => { if (!String(s.name || "").trim()) errs.push(`กลยุทธ์ลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อกลยุทธ์`); });
     if (on("documents")) (cfg.documents || []).forEach((d, k) => {
       if (!String(d.title || "").trim()) errs.push(`เอกสารลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อเอกสาร`);
@@ -143,6 +154,9 @@
     indicator: () => ({ id: M.uid(), name: "", target: null, prevTarget: null, prev: null, unit: "%", dir: "max" }),
     check: () => ({ id: M.uid(), text: "" }),
     doc: () => ({ id: "d" + M.uid(), title: "", category: "ประกาศ", url: "", note: "" }),
+    adminGroup: () => ({ name: "", sections: [] }),
+    adminUnit: () => "",
+    adminSection: () => ({ name: "", units: [] }),
   };
 
   // ---------------------------------------------------------------- render
@@ -156,6 +170,7 @@
     goals: "อุดมการณ์และเป้าหมายการพัฒนาของโรงเรียน ใช้เชื่อมโยงกับกลยุทธ์",
     tasks: "ภารกิจของโรงเรียน เรียงเป็นข้อ",
     strategies: "กลยุทธ์ของโรงเรียน และมาตรฐาน/เป้าหมายที่แต่ละกลยุทธ์ขับเคลื่อน",
+    adminStructure: "ผังโครงสร้างการบริหารโรงเรียนที่แสดงในหน้าโครงสร้าง: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย กลุ่มบริหาร และงานในแต่ละกลุ่ม",
     standards: "มาตรฐาน ประเด็นพิจารณา ตัวชี้วัด และค่าเป้าหมาย ตามประกาศของโรงเรียน",
     documents: "ลิงก์เอกสารให้ครูเปิดหรือดาวน์โหลดจากหน้าแรก เช่น ประกาศ คำสั่ง แบบฟอร์ม คู่มือ",
     users: "กำหนดบทบาทของครูแต่ละคน และระงับบัญชีที่ไม่ใช้งาน มีผลทันทีโดยไม่ขึ้นกับปีการศึกษา",
@@ -195,9 +210,13 @@
         <span>${no || NAV_ICONS[key] ? `<b class="step-no">${no || NAV_ICONS[key]}</b>` : ""}${esc(title(key))}</span>
         ${label ? `<small class="step-tag ${shown[1]}" ${cur ? `id="adm-tab-tag"` : ""} data-label="${label}" data-cls="${cls}">${shown[0]}</small>` : ""}</button>`;
     };
-    const GROUPS = { 1: "การตั้งค่า", 2: "กำหนดทิศทางการบริหาร", 9: "กำหนดมาตรฐาน" };
+    const GROUPS = { 1: "การตั้งค่า", 2: "กำหนดทิศทางการบริหาร", 10: "กำหนดมาตรฐาน" };
     const steps = M.SECTIONS.filter((x) => x.no).map((x) => (GROUPS[x.no] ? `<p class="adm-nav-sep">${GROUPS[x.no]}</p>` : "")
-      + navBtn(x.key, x.no, STATUS[M.sectionStatus(savedCfg, x.key, yearSaved)])).join("");
+      + navBtn(x.key, x.no, STATUS[M.sectionStatus(savedCfg, x.key, yearSaved)])
+      + (x.key === "adminStructure" ? `<div class="adm-nav-subs">${AS_VIEWS.map(([k, t]) => {
+        const on = st.tab === "adminStructure" && st.asView === k;
+        return `<button type="button" class="adm-nav-sub ${on ? "on" : ""}" ${on ? `aria-current="page"` : ""} data-act="as-view" data-view="${k}">${t}</button>`;
+      }).join("")}</div>` : "")).join("");
     const others = navBtn("documents", null, STATUS[M.sectionStatus(savedCfg, "documents", yearSaved)])
       + (hasUsers() ? navBtn("users", null, null) : "");
     const numbered = M.SECTIONS.filter((x) => x.no);
@@ -236,7 +255,7 @@
             missions: () => renderList("profile.missions", "mission", "พันธกิจ"),
             goals: () => renderList("goals", "goal", "เป้าหมาย"),
             tasks: () => renderList("profile.tasks", "task", "ภารกิจ"),
-            strategies: renderStrategies, standards: renderStandards, documents: renderDocuments, users: renderUsers,
+            strategies: renderStrategies, adminStructure: renderAdminStructure, standards: renderStandards, documents: renderDocuments, users: renderUsers,
           })[st.tab]()}</div>
         </section>
       </div>
@@ -250,7 +269,7 @@
       if (!el.placeholder) el.placeholder = " "; // ให้ :placeholder-shown ทำงาน
     });
   }
-  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
+  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+))|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
 
   // ให้ช่องข้อความสูงพอดีกับเนื้อหา อ่านได้ครบโดยไม่ต้องเลื่อนในช่อง
   function autosize(t) {
@@ -376,6 +395,57 @@
       </article>`).join("") || `<div class="adm-card"><p class="empty">ยังไม่มีกลยุทธ์</p></div>`}
       <button type="button" class="btn add-btn" data-act="add" data-list="strategies" data-kind="strategy">+ เพิ่มกลยุทธ์</button>
     </div>`;
+  }
+
+  // ---------- โครงสร้างการบริหาร (3 หน้าย่อย: กลุ่มบริหาร → กลุ่มงาน → งาน แก้ข้อมูลก้อนเดียวกัน บันทึกพร้อมกัน)
+  const AS_VIEWS = [["groups", "กำหนดกลุ่มบริหาร"], ["sections", "กำหนดกลุ่มงาน"], ["units", "กำหนดงาน"]];
+  const AS_G = "adminStructure.groups";
+  const asTabs = () => `<div class="sub-tabs" role="tablist" aria-label="หน้าย่อยของโครงสร้างการบริหาร">${AS_VIEWS.map(([k, t]) =>
+    `<button type="button" role="tab" class="sub-tab ${st.asView === k ? "on" : ""}" aria-selected="${st.asView === k}" data-act="as-view" data-view="${k}">${t}</button>`).join("")}</div>`;
+  const asPick = (label, list, cur, act) => `<div class="ads-pick"><span>${label}</span><div class="pills">${list.map((x, k) =>
+    `<button type="button" class="pill ads-pill ${k === cur ? "on" : ""}" aria-pressed="${k === cur}" data-act="${act}" data-index="${k}">${k + 1}. ${esc(x.name || "(ยังไม่มีชื่อ)")}</button>`).join("")}</div></div>`;
+  const unitCount = (g) => g.sections.reduce((t, x) => t + x.units.length, 0);
+
+  function renderAdminStructure() {
+    const a = st.draft.adminStructure;
+    const gs = a.groups;
+    st.asG = Math.min(st.asG, Math.max(0, gs.length - 1));
+    const g = gs[st.asG];
+    if (g) st.asS = Math.min(st.asS, Math.max(0, g.sections.length - 1));
+    const sec = g && g.sections[st.asS];
+    const lines = (path, label, list) => `<label class="field">${label} <small>บรรทัดละ 1 รายการ</small>
+      <textarea rows="3" data-type="lines" data-bind="${path}">${esc(list.join("\n"))}</textarea></label>`;
+    const noGroup = `<div class="adm-card"><p class="empty">ยังไม่มีกลุ่มบริหาร เพิ่มได้ที่ "กำหนดกลุ่มบริหาร"</p></div>`;
+    const views = {
+      groups: () => `
+        ${card(`ผู้บริหารและหน่วยงานที่เกี่ยวข้อง ปีการศึกษา ${esc(st.year)}`, `
+          <label class="field">ผู้บริหารสูงสุด (กล่องกลางผัง)<input data-bind="adminStructure.head" value="${esc(a.head)}" placeholder="เช่น ผู้อำนวยการโรงเรียน"></label>
+          <div class="field-grid two">
+            ${lines("adminStructure.boards", "คณะกรรมการ (ซ้ายของผัง)", a.boards)}
+            ${lines("adminStructure.partners", "ภาคีเครือข่าย (ขวาของผัง)", a.partners)}
+          </div>`)}
+        ${card("กลุ่มบริหาร", `
+          <ol class="ads-list">${gs.map((x, gi) => `<li class="ads-item"><b class="ads-no">${gi + 1}</b>
+            <input data-bind="${AS_G}.${gi}.name" value="${esc(x.name)}" aria-label="ชื่อกลุ่มบริหารที่ ${gi + 1}" placeholder="เช่น กลุ่มบริหารวิชาการ">
+            <small>${x.sections.length} กลุ่มงาน · ${unitCount(x)} งาน</small>${rowTools(AS_G, gi, gs.length, "กลุ่มบริหาร")}</li>`).join("") || `<li class="empty">ยังไม่มีกลุ่มบริหาร</li>`}</ol>
+          <button type="button" class="btn add-btn" data-act="add" data-list="${AS_G}" data-kind="adminGroup">+ เพิ่มกลุ่มบริหาร</button>`, { meta: `${gs.length} กลุ่ม` })}`,
+      sections: () => !g ? noGroup : `
+        ${asPick("เลือกกลุ่มบริหาร", gs, st.asG, "as-g")}
+        ${card(`กลุ่มงานใน${esc(g.name || "กลุ่มบริหารนี้")}`, `
+          <ol class="ads-list">${g.sections.map((x, si) => `<li class="ads-item"><b class="ads-no">${si + 1}</b>
+            <input data-bind="${AS_G}.${st.asG}.sections.${si}.name" value="${esc(x.name)}" aria-label="ชื่อกลุ่มงานที่ ${si + 1}" placeholder="เช่น กลุ่มงานวิชาการ">
+            <small>${x.units.length} งาน</small>${rowTools(`${AS_G}.${st.asG}.sections`, si, g.sections.length, "กลุ่มงาน")}</li>`).join("") || `<li class="empty">ยังไม่มีกลุ่มงาน</li>`}</ol>
+          <button type="button" class="btn add-btn" data-act="add" data-list="${AS_G}.${st.asG}.sections" data-kind="adminSection">+ เพิ่มกลุ่มงาน</button>`, { meta: `${g.sections.length} กลุ่มงาน` })}`,
+      units: () => !g ? noGroup : `
+        ${asPick("เลือกกลุ่มบริหาร", gs, st.asG, "as-g")}
+        ${g.sections.length ? asPick("เลือกกลุ่มงาน", g.sections, st.asS, "as-s") : ""}
+        ${!sec ? `<div class="adm-card"><p class="empty">กลุ่มบริหารนี้ยังไม่มีกลุ่มงาน เพิ่มได้ที่ "กำหนดกลุ่มงาน"</p></div>` : card(`งานใน${esc(sec.name || "กลุ่มงานนี้")}`, `
+          <ol class="ads-list">${sec.units.map((u, k) => `<li class="ads-item"><b class="ads-no">${k + 1}</b>
+            <input data-bind="${AS_G}.${st.asG}.sections.${st.asS}.units.${k}" value="${esc(u)}" aria-label="ชื่องานที่ ${k + 1}" placeholder="เช่น งานทะเบียน">
+            ${rowTools(`${AS_G}.${st.asG}.sections.${st.asS}.units`, k, sec.units.length, "งาน")}</li>`).join("") || `<li class="empty">ยังไม่มีงาน</li>`}</ol>
+          <button type="button" class="btn add-btn" data-act="add" data-list="${AS_G}.${st.asG}.sections.${st.asS}.units" data-kind="adminUnit">+ เพิ่มงาน</button>`, { meta: `${sec.units.length} งาน` })}`,
+    };
+    return `<div class="adm-stack">${asTabs()}${views[st.asView]()}</div>`;
   }
 
   // ---------- เอกสาร
@@ -847,6 +917,13 @@
         st.tab = el.dataset.tab; st.errors = []; render(); window.scrollTo(0, 0); return;
       }
       if (act === "sub") { st.sub = el.dataset.sub; render(); return; }
+      // หน้าย่อยของโครงสร้างการบริหารแก้ข้อมูลก้อนเดียวกัน สลับกันเองได้โดยไม่ต้องบันทึกก่อน
+      if (act === "as-view") {
+        if (st.tab !== "adminStructure") { if (!confirmDiscard()) return; st.tab = "adminStructure"; st.errors = []; window.scrollTo(0, 0); }
+        st.asView = el.dataset.view; render(); return;
+      }
+      if (act === "as-g") { st.asG = Number(el.dataset.index); st.asS = 0; render(); return; }
+      if (act === "as-s") { st.asS = Number(el.dataset.index); render(); return; }
       if (act === "pick-std") {
         st.std = Number(el.dataset.index);
         st.open.add(`iss-${st.std}-0`);

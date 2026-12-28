@@ -33,7 +33,7 @@
 
   function setModel(cfg) {
     CFG = cfg;
-    D = { ...BASE, goals: cfg.goals, strategies: cfg.strategies, standards: cfg.standards, documents: cfg.documents || [],
+    D = { ...BASE, goals: cfg.goals, strategies: cfg.strategies, standards: cfg.standards, documents: cfg.documents || [], admin: cfg.adminStructure,
       // วิสัยทัศน์ เอกลักษณ์ อัตลักษณ์ พันธกิจ ภารกิจ มาจากหลังบ้าน (cfg.profile) ของปีที่เลือก
       school: { ...BASE.school, schoolIdentity: cfg.profile.schoolIdentity, studentIdentity: cfg.profile.studentIdentity,
         vision: cfg.profile.vision, missions: cfg.profile.missions, tasks: cfg.profile.tasks,

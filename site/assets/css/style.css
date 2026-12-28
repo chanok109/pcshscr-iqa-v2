@@ -2642,3 +2642,28 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
 @media (prefers-color-scheme: dark) {
   .qas-box.l5, .qas-units li { color: var(--text); }
 }
+
+/* หลังบ้าน: โครงสร้างการบริหาร */
+.ads-no { flex: none; display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: .2rem; border-radius: 50%; background: #c4520f; color: #fff; font-weight: 700; }
+/* หลังบ้าน: หน้าย่อยของโครงสร้างการบริหาร */
+.ads-list { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.ads-item { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; }
+.ads-item > input { flex: 1 1 220px; min-width: 0; }
+.ads-item > small { min-width: 8.5rem; text-align: right; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.ads-item .ads-no { margin-bottom: 0; width: 30px; height: 30px; font-size: .85rem; }
+.ads-pick { display: grid; gap: .45rem; }
+.ads-pick > span { font-weight: 600; font-size: .88rem; color: var(--c-text-2); }
+.ads-pill { font: inherit; font-size: .88rem; cursor: pointer; }
+.ads-pill.on { background: var(--c-navy); border-color: var(--c-navy); color: #fff; }
+.adm-nav-subs { display: grid; gap: .1rem; margin: .1rem 0 .35rem 2.35rem; }
+.adm-nav-sub { position: relative; text-align: left; font: inherit; font-size: .86rem; padding: .32rem .6rem .32rem 1rem; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
+.adm-nav-sub::before { content: ""; position: absolute; left: .3rem; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: currentColor; opacity: .5; }
+.adm-nav-sub:hover { background: var(--surface); }
+.adm-nav-sub.on { font-weight: 700; color: var(--c-orange-ink); }
+.adm-nav-sub.on::before { opacity: 1; }
+@media (min-width: 1081px) {
+  .adm-nav-sub { color: var(--on-ink-muted); }
+  .adm-nav-sub:hover { background: rgba(243, 241, 234, .08); color: var(--on-ink); }
+  .adm-nav-sub.on { color: #fff; background: rgba(243, 241, 234, .12); }
+}
+@media (max-width: 1080px) { .adm-nav-subs { display: none; } }
