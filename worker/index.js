@@ -148,6 +148,18 @@ async function ownProject(cfg, user, id) {
   return row;
 }
 
+// บุคลากร: ข้อความทุกช่องตัดช่องว่างและจำกัดความยาว ต้องมีชื่อ อีเมล (ถ้ามี) ต้องอยู่ในรูปแบบที่ถูกต้อง
+function cleanStaff(p) {
+  const s = (v, n = 200) => String(v ?? "").trim().slice(0, n);
+  const firstName = s(p.firstName);
+  if (!firstName) throw httpError(400, "กรุณาระบุชื่อ");
+  const email = s(p.email).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw httpError(400, "อีเมลไม่ถูกต้อง");
+  return { prefix: s(p.prefix, 50), firstName, lastName: s(p.lastName), position: s(p.position), standing: s(p.standing, 100),
+    dept: s(p.dept), email, note: s(p.note, 500), active: p.active !== false };
+}
+const STAFF_COLS = "id, prefix, first_name AS firstName, last_name AS lastName, position, standing, dept, email, note, active, updated_at AS updatedAt, updated_by AS updatedBy";
+
 // ---------------------------------------------------------------- Actions
 
 const ACTIONS = {
@@ -334,6 +346,37 @@ const ACTIONS = {
     if (!(await first(cfg, "SELECT 1 AS x FROM users WHERE email = ?", email))) throw httpError(404, "ไม่พบผู้ใช้ " + email);
     await write(cfg, user, "deleteUser", email, [cfg.db.prepare("DELETE FROM users WHERE email = ?").bind(email)]);
     return { email };
+  },
+
+  // ---------- ข้อมูลบุคลากร (เฉพาะ admin) ----------
+  async listStaff(cfg, user) {
+    require_(user, "admin");
+    const rows = await all(cfg, `SELECT ${STAFF_COLS} FROM staff ORDER BY active DESC, dept, first_name, last_name`);
+    return rows.map((r) => ({ ...r, active: Boolean(r.active) }));
+  },
+
+  async saveStaff(cfg, user, p) {
+    require_(user, "admin");
+    const s = cleanStaff(p);
+    const id = p.id ? String(p.id) : crypto.randomUUID();
+    if (p.id && !(await first(cfg, "SELECT 1 AS x FROM staff WHERE id = ?", id))) throw httpError(404, "ไม่พบบุคลากร");
+    await write(cfg, user, "saveStaff", `${s.firstName} ${s.lastName}`.trim(), [cfg.db.prepare(
+      `INSERT INTO staff (id, prefix, first_name, last_name, position, standing, dept, email, note, active, updated_at, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${NOW}, ?)
+       ON CONFLICT (id) DO UPDATE SET prefix = excluded.prefix, first_name = excluded.first_name, last_name = excluded.last_name,
+         position = excluded.position, standing = excluded.standing, dept = excluded.dept, email = excluded.email, note = excluded.note,
+         active = excluded.active, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
+      .bind(id, s.prefix, s.firstName, s.lastName, s.position, s.standing, s.dept, s.email, s.note, s.active ? 1 : 0, user.email)]);
+    return { id, ...s };
+  },
+
+  async deleteStaff(cfg, user, p) {
+    require_(user, "admin");
+    const id = String(p.id || "");
+    const row = await first(cfg, "SELECT first_name AS f, last_name AS l FROM staff WHERE id = ?", id);
+    if (!row) throw httpError(404, "ไม่พบบุคลากร");
+    await write(cfg, user, "deleteStaff", `${row.f} ${row.l}`.trim(), [cfg.db.prepare("DELETE FROM staff WHERE id = ?").bind(id)]);
+    return { id };
   },
 
   // ---------- ปีการศึกษาและค่าตั้งค่า (อ่านได้ทุกคน แก้ไขได้เฉพาะ admin) ----------

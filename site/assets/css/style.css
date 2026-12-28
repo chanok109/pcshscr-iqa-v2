@@ -2674,3 +2674,8 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
   .field-grid.pdca-grid, .field-grid.cal-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .pdca-grid > .adm-tools, .cal-grid > .adm-tools, .cal-grid > .field:first-child { grid-column: 1 / -1; }
 }
+/* หลังบ้าน: ข้อมูลบุคลากร */
+.field-grid.staff-grid { grid-template-columns: minmax(9.5rem, .8fr) repeat(3, minmax(0, 1fr)); }
+.staff-search { max-width: 26rem; }
+@media (max-width: 1080px) { .field-grid.staff-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 760px) { .field-grid.staff-grid { grid-template-columns: 1fr; } }

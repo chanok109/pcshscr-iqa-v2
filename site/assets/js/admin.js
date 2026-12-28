@@ -18,7 +18,7 @@
   };
   const UNITS = ["%", "คน", "ผลงาน", "รางวัล", "ครั้ง/ปี", "ทุน", "เครือข่าย", "ชิ้น", "เรื่อง"];
 
-  const st = { asView: "groups", asG: 0, asS: 0, sub: "std", tab: "years", users: null, year: null, draft: null, saved: "", errors: [], std: 0, open: new Set(["iss-0-0"]), bound: false };
+  const st = { asView: "groups", asG: 0, asS: 0, sub: "std", tab: "years", users: null, staff: null, year: null, draft: null, saved: "", errors: [], std: 0, open: new Set(["iss-0-0"]), bound: false };
 
   // ---------------------------------------------------------------- helpers
   const isDirty = () => Boolean(st.draft) && JSON.stringify(st.draft) !== st.saved;
@@ -193,9 +193,10 @@
     adminStructure: "ผังโครงสร้างการบริหารโรงเรียนที่แสดงในหน้าโครงสร้าง: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย กลุ่มบริหาร และงานในแต่ละกลุ่ม",
     standards: "มาตรฐาน ประเด็นพิจารณา ตัวชี้วัด และค่าเป้าหมาย ตามประกาศของโรงเรียน",
     documents: "ลิงก์เอกสารให้ครูเปิดหรือดาวน์โหลดจากหน้าแรก เช่น ประกาศ คำสั่ง แบบฟอร์ม คู่มือ",
+    staff: "รายชื่อครูและบุคลากรของโรงเรียน ใช้กำหนดคณะทำงาน เห็นได้เฉพาะผู้ดูแลระบบ ไม่ผูกกับปีการศึกษา",
     users: "กำหนดบทบาทของครูแต่ละคน และระงับบัญชีที่ไม่ใช้งาน มีผลทันทีโดยไม่ขึ้นกับปีการศึกษา",
   };
-  const title = (k) => (k === "users" ? "ผู้ใช้และสิทธิ์" : M.sectionOf(k).title);
+  const title = (k) => (k === "users" ? "ผู้ใช้และสิทธิ์" : k === "staff" ? "ข้อมูลบุคลากร" : M.sectionOf(k).title);
   const STATUS = { saved: ["✓ บันทึกแล้ว", "ok"], empty: ["ยังไม่กรอก", "muted"], default: ["ค่าตั้งต้น", "muted"] };
   const ROLES = ["admin", "evaluator", "teacher", "viewer"];
   // แท็บผู้ใช้มีเฉพาะเมื่อเชื่อมเซิร์ฟเวอร์ (โหมดทดลองในเบราว์เซอร์ไม่มีบัญชีผู้ใช้)
@@ -220,6 +221,7 @@
     const savedCfg = JSON.parse(st.saved);
     const NAV_ICONS = {
       documents: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+      staff: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/></svg>',
       users: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>',
     };
     const navBtn = (key, no, tag) => {
@@ -242,7 +244,7 @@
     const numbered = M.SECTIONS.filter((x) => x.no);
     const nSaved = numbered.filter((x) => M.sectionStatus(savedCfg, x.key, yearSaved) === "saved").length;
     const pSaved = Math.round((nSaved / numbered.length) * 100);
-    const editing = st.tab !== "years" && st.tab !== "users";
+    const editing = !["years", "users", "staff"].includes(st.tab);
     const desc = DESC[st.tab];
     root.innerHTML = `
       <div class="adm">
@@ -254,7 +256,7 @@
           </label>
           <div class="adm-prog"><span>บันทึกแล้ว <b>${nSaved}</b>/${numbered.length} ขั้นตอน</span>
             <div class="ev-bar" role="progressbar" aria-label="ขั้นตอนที่บันทึกแล้ว" aria-valuemin="0" aria-valuemax="${numbered.length}" aria-valuenow="${nSaved}"><i style="width:${pSaved}%"></i></div></div>
-          <nav class="adm-nav" role="tablist" aria-label="ขั้นตอนของหลังบ้าน">${steps}<p class="adm-nav-sep">อื่น ๆ</p>${others}</nav>
+          <nav class="adm-nav" role="tablist" aria-label="ขั้นตอนของหลังบ้าน">${steps}${hasUsers() ? `<p class="adm-nav-sep">ข้อมูลบุคลากร</p>${navBtn("staff", null, null)}` : ""}<p class="adm-nav-sep">อื่น ๆ</p>${others}</nav>
         </aside>
 
         <section class="adm-main">
@@ -275,7 +277,7 @@
             missions: () => renderList("profile.missions", "mission", "พันธกิจ"),
             goals: () => renderList("goals", "goal", "เป้าหมาย"),
             tasks: () => renderList("profile.tasks", "task", "ภารกิจ"),
-            strategies: renderStrategies, adminStructure: renderAdminStructure, standards: renderStandards, documents: renderDocuments, users: renderUsers,
+            strategies: renderStrategies, adminStructure: renderAdminStructure, standards: renderStandards, documents: renderDocuments, users: renderUsers, staff: renderStaff,
           })[st.tab]()}</div>
         </section>
       </div>
@@ -592,6 +594,71 @@
     } catch (e) { /* toast แล้ว */ }
   }
 
+  // ---------- ข้อมูลบุคลากร (ตาราง staff บันทึกทีละคน ไม่ผูกกับปีการศึกษา)
+  const STANDINGS = ["", "ชำนาญการ", "ชำนาญการพิเศษ", "เชี่ยวชาญ", "เชี่ยวชาญพิเศษ"];
+  const POSITIONS = ["ผู้อำนวยการ", "รองผู้อำนวยการ", "ครู", "ครูผู้ช่วย", "พนักงานราชการ", "ครูอัตราจ้าง", "เจ้าหน้าที่"];
+  const PREFIXES = ["นาย", "นาง", "นางสาว", "ดร.", "ว่าที่ร้อยตรี"];
+  const staffName = (s) => `${s.prefix || ""}${s.firstName || ""} ${s.lastName || ""}`.trim();
+  function loadStaff() {
+    st.staff = {}; // กำลังโหลด: กันเรียกซ้ำระหว่างรอ
+    app().run(() => app().store.listStaff())
+      .then((list) => { st.staff = { list }; }, () => { st.staff = { list: [], failed: true }; })
+      .then(() => { if (st.tab === "staff") render(); });
+  }
+
+  function staffRow(s) {
+    const q = [staffName(s), s.position, s.standing, s.dept, s.email].join(" ").toLowerCase();
+    return `<li data-q="${esc(q)}"><form class="doc-item" data-form="staff" data-id="${esc(s.id || "")}">
+      <div class="field-grid staff-grid">
+        <label class="field">คำนำหน้า<input name="prefix" list="adm-prefixes" value="${esc(s.prefix)}"></label>
+        <label class="field">ชื่อ<input name="firstName" value="${esc(s.firstName)}" required></label>
+        <label class="field">นามสกุล<input name="lastName" value="${esc(s.lastName)}"></label>
+        <label class="field">ตำแหน่ง<input name="position" list="adm-positions" value="${esc(s.position)}"></label>
+        <label class="field">วิทยฐานะ<select name="standing">${STANDINGS.concat(STANDINGS.includes(s.standing) ? [] : [s.standing]).map((v) => `<option value="${esc(v)}" ${v === (s.standing || "") ? "selected" : ""}>${esc(v || "ไม่มี")}</option>`).join("")}</select></label>
+        <label class="field">กลุ่มสาระ / ฝ่าย<input name="dept" list="adm-depts" value="${esc(s.dept)}"></label>
+        <label class="field">อีเมล<input name="email" type="email" value="${esc(s.email)}"></label>
+        <label class="field">หมายเหตุ<input name="note" value="${esc(s.note)}"></label>
+      </div>
+      <div class="doc-tools">
+        <label class="check"><input type="checkbox" name="active" ${s.active !== false ? "checked" : ""}> ปฏิบัติงานอยู่</label>
+        <button class="btn small primary" type="submit">${s.id ? "บันทึก" : "เพิ่มบุคลากร"}</button>
+        ${s.id ? `<button type="button" class="icon-btn danger" data-act="delete-staff" data-id="${esc(s.id)}" data-name="${esc(staffName(s))}" aria-label="ลบ ${esc(staffName(s))}" title="ลบ">✕</button>` : ""}
+      </div>
+    </form></li>`;
+  }
+
+  function renderStaff() {
+    if (!st.staff) loadStaff();
+    if (!st.staff || !st.staff.list) return `<p class="hint">กำลังโหลด…</p>`;
+    const { list, failed } = st.staff;
+    if (failed) return card("ข้อมูลบุคลากร", `<p class="hint">โหลดข้อมูลบุคลากรไม่สำเร็จ <button type="button" class="btn small" data-act="reload-staff">ลองใหม่</button></p>`);
+    // รายชื่อกลุ่มสาระ/ฝ่าย: จากที่กรอกไว้แล้ว + กลุ่มงานในโครงสร้างการบริหาร
+    const depts = [...new Set(list.map((s) => s.dept).concat(st.draft.adminStructure.groups.flatMap((g) => g.sections.flatMap((x) => [x.name, ...x.units]))).filter(Boolean))];
+    const on = list.filter((s) => s.active).length;
+    return `<div class="adm-stack">
+      ${card("เพิ่มบุคลากร", `<ol class="doc-edit">${staffRow({ active: true })}</ol>`)}
+      ${card("รายชื่อบุคลากร", `
+        <label class="field staff-search">ค้นหา<input type="search" data-act="staff-q" placeholder="ชื่อ ตำแหน่ง กลุ่มสาระ หรืออีเมล"></label>
+        <p class="hint">ย้ายหรือเกษียณแล้ว ให้เอาเครื่องหมายออกจาก "ปฏิบัติงานอยู่" แทนการลบ เพื่อเก็บประวัติไว้</p>
+        <ol class="doc-edit" id="staff-list">${list.map(staffRow).join("") || `<li class="empty">ยังไม่มีข้อมูลบุคลากร</li>`}</ol>`,
+      { meta: `ปฏิบัติงานอยู่ ${on} คน · ทั้งหมด ${list.length} คน` })}
+      <datalist id="adm-prefixes">${PREFIXES.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
+      <datalist id="adm-positions">${POSITIONS.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
+      <datalist id="adm-depts">${depts.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>
+    </div>`;
+  }
+
+  async function saveStaff(form) {
+    const E = form.elements;
+    const s = { id: form.dataset.id || undefined, active: E.active.checked };
+    ["prefix", "firstName", "lastName", "position", "standing", "dept", "email", "note"].forEach((k) => { s[k] = E[k].value; });
+    try {
+      await app().run(() => app().store.saveStaff(s), `บันทึกข้อมูล ${staffName(s)} แล้ว`);
+      st.staff = null;
+      render();
+    } catch (e) { /* toast แล้ว */ }
+  }
+
   // ---------- มาตรฐาน ตัวชี้วัด ค่าเป้าหมาย (เลือกทีละมาตรฐาน)
   function renderStandards() {
     const stds = st.draft.standards;
@@ -603,7 +670,8 @@
         <strong>${esc(s.name) || "ยังไม่มีชื่อ"}</strong>
         <small>${s.issues.length} ประเด็น · ${n} ${itemWord(s)}</small></button></li>`;
     }).join("");
-    const SUBS = [["std", "9.1 มาตรฐาน"], ["issues", "9.2 ประเด็นพิจารณา"], ["indicators", "9.3 ตัวชี้วัด"], ["targets", "9.4 ค่าเป้าหมาย"]];
+    const no = M.sectionOf("standards").no;
+    const SUBS = [["std", `${no}.1 มาตรฐาน`], ["issues", `${no}.2 ประเด็นพิจารณา`], ["indicators", `${no}.3 ตัวชี้วัด`], ["targets", `${no}.4 ค่าเป้าหมาย`]];
     const bar = `<div class="sub-tabs" role="tablist" aria-label="ขั้นย่อยของมาตรฐานการศึกษา">${SUBS.map(([k, t]) =>
       `<button type="button" role="tab" class="sub-tab ${st.sub === k ? "on" : ""}" aria-selected="${st.sub === k}" data-act="sub" data-sub="${k}">${t}</button>`).join("")}</div>
       <p class="hint">ทั้ง 4 ขั้นย่อยใช้ปุ่ม "บันทึกมาตรฐานการศึกษา" ปุ่มเดียว สลับขั้นย่อยได้โดยการแก้ไขไม่หาย</p>`;
@@ -936,6 +1004,11 @@
       const el = e.target;
       if (el.tagName === "TEXTAREA") autosize(el);
       if (el.dataset.bind && el.tagName !== "SELECT") onBind(el);
+      // ค้นหาบุคลากร: ซ่อนแถวที่ไม่ตรง ไม่ต้องวาดใหม่ (ฟอร์มที่กำลังแก้ไม่หาย)
+      if (el.dataset.act === "staff-q") {
+        const q = el.value.trim().toLowerCase();
+        root.querySelectorAll("#staff-list > li[data-q]").forEach((li) => { li.hidden = Boolean(q) && !li.dataset.q.includes(q); });
+      }
       if (/\.target$/.test(el.dataset.bind || "")) refreshTargets(root);
     });
 
@@ -1056,6 +1129,12 @@
         return;
       }
       if (act === "reload-users") { st.users = null; render(); return; }
+      if (act === "reload-staff") { st.staff = null; render(); return; }
+      if (act === "delete-staff") {
+        if (!confirm(`ลบข้อมูล ${el.dataset.name}? (ถ้าย้ายหรือเกษียณ แนะนำให้เอาเครื่องหมาย "ปฏิบัติงานอยู่" ออกแทน)`)) return;
+        try { await app().run(() => app().store.deleteStaff(el.dataset.id), `ลบข้อมูล ${el.dataset.name} แล้ว`); st.staff = null; render(); } catch (e) { /* toast แล้ว */ }
+        return;
+      }
       if (act === "delete-user") {
         const email = el.dataset.email;
         if (!confirm(`ลบผู้ใช้ ${email}? (ถ้ายังเป็นบัญชีโรงเรียน จะเข้าระบบได้ในบทบาทเริ่มต้น หากต้องการกันไม่ให้เข้า ให้ติ๊ก "ใช้งาน" ออกแทน)`)) return;
@@ -1114,6 +1193,7 @@
     root.addEventListener("submit", (e) => {
       if (e.target.dataset.form === "newyear") { e.preventDefault(); createYear(e.target); }
       if (e.target.dataset.form === "user") { e.preventDefault(); saveUser(e.target); }
+      if (e.target.dataset.form === "staff") { e.preventDefault(); saveStaff(e.target); }
     });
 
     root.addEventListener("toggle", (e) => {

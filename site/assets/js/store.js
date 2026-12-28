@@ -310,6 +310,9 @@
       listUsers: () => api("listUsers"),
       saveUser: (u) => api("saveUser", u),
       deleteUser: (email) => api("deleteUser", { email }),
+      listStaff: () => api("listStaff"),
+      saveStaff: (s) => api("saveStaff", s),
+      deleteStaff: (id) => api("deleteStaff", { id }),
       can(perm) { return Boolean(store.user && store.user.perms && store.user.perms.includes(perm)); },
     };
     return store;

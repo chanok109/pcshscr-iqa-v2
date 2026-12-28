@@ -53,6 +53,21 @@ const u = (await ok("listUsers")).users.find((x) => x.email === t);
 assert.deepEqual(u, { email: t, name: "ทดสอบ", role: "viewer", unit: "", active: false });
 await ok("deleteUser", { email: t });
 assert.equal((await call("deleteUser", { email: t })).code, 404);
+// บุคลากร
+assert.equal((await call("saveStaff", { firstName: " " })).code, 400);
+assert.equal((await call("saveStaff", { firstName: "ก", email: "ไม่ใช่อีเมล" })).code, 400);
+assert.equal((await call("saveStaff", { id: "nope", firstName: "ก" })).code, 404);
+assert.equal((await call("listStaff", {}, "")).code, 401);
+const s1 = await ok("saveStaff", { prefix: "นาง", firstName: " ทดสอบ ", lastName: "ระบบ", position: "ครู", standing: "ชำนาญการ", dept: "วิทยาศาสตร์", email: "ZZ@X.Y" });
+assert.equal(s1.firstName, "ทดสอบ");
+assert.equal(s1.email, "zz@x.y");
+await ok("saveStaff", { ...s1, position: "ครูชำนาญการพิเศษ", active: false });
+const s2 = (await ok("listStaff")).find((x) => x.id === s1.id);
+assert.equal(s2.position, "ครูชำนาญการพิเศษ");
+assert.equal(s2.active, false);
+assert.equal(s2.updatedBy, me.email);
+await ok("deleteStaff", { id: s1.id });
+assert.equal((await call("deleteStaff", { id: s1.id })).code, 404);
 // โครงการ
 assert.equal((await call("saveProject", { year, data: { name: "" } })).code, 400);
 assert.equal((await call("saveProject", { year, data: [1] })).code, 400);
