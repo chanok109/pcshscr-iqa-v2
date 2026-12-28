@@ -2679,3 +2679,7 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
 .staff-search { max-width: 26rem; }
 @media (max-width: 1080px) { .field-grid.staff-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 760px) { .field-grid.staff-grid { grid-template-columns: 1fr; } }
+/* งานย่อยใต้แต่ละงานในผังโครงสร้างการบริหาร */
+.org2-sec .org2-subs { grid-column: 2; display: grid; gap: 0; margin: .1rem 0 0; padding: 0; list-style: none; }
+.org2-sec .org2-subs li { display: block; padding: 0; background: none; counter-increment: none; font-size: .82rem; font-weight: 400; color: var(--muted); }
+.org2-sec .org2-subs li::before { content: "– "; padding: 0; }

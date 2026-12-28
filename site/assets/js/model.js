@@ -41,7 +41,12 @@
       head: String(as.head ?? ""), boards: strs(as.boards), partners: strs(as.partners),
       groups: (Array.isArray(as.groups) ? as.groups : []).map((g) => ({
         name: String((g && g.name) || ""),
-        sections: (Array.isArray(g && g.sections) ? g.sections : []).map((x) => ({ name: String((x && x.name) || ""), units: strs(x && x.units) })),
+        sections: (Array.isArray(g && g.sections) ? g.sections : []).map((x) => ({
+          name: String((x && x.name) || ""),
+          // งานเดิมเก็บเป็นข้อความ: แปลงเป็น { name, subs } (subs = งานย่อย)
+          units: (Array.isArray(x && x.units) ? x.units : []).map((u) => (u && typeof u === "object"
+            ? { name: String(u.name ?? ""), subs: strs(u.subs) } : { name: String(u ?? ""), subs: [] })),
+        })),
       })),
     };
     // ข้อมูลโรงเรียน ขั้นตอน PDCA และปฏิทิน (หลังบ้านขั้น 2, 12, 13): config ที่ยังไม่มีคีย์ใช้ค่าจาก data.js

@@ -18,7 +18,7 @@
   };
   const UNITS = ["%", "คน", "ผลงาน", "รางวัล", "ครั้ง/ปี", "ทุน", "เครือข่าย", "ชิ้น", "เรื่อง"];
 
-  const st = { asView: "groups", asG: 0, asS: 0, sub: "std", tab: "years", users: null, staff: null, year: null, draft: null, saved: "", errors: [], std: 0, open: new Set(["iss-0-0"]), bound: false };
+  const st = { asView: "groups", asG: 0, asS: 0, asU: 0, sub: "std", tab: "years", users: null, staff: null, year: null, draft: null, saved: "", errors: [], std: 0, open: new Set(["iss-0-0"]), bound: false };
 
   // ---------------------------------------------------------------- helpers
   const isDirty = () => Boolean(st.draft) && JSON.stringify(st.draft) !== st.saved;
@@ -108,7 +108,11 @@
         if (!String(g.name || "").trim()) errs.push(`กลุ่มบริหารลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อกลุ่ม`);
         g.sections.forEach((x, j) => {
           if (!String(x.name || "").trim()) errs.push(`กลุ่มบริหารลำดับที่ ${k + 1} กลุ่มงานที่ ${j + 1}: ยังไม่ได้กรอกชื่อกลุ่มงาน`);
-          x.units.forEach((u, n) => { if (!String(u || "").trim()) errs.push(`กลุ่มบริหารลำดับที่ ${k + 1} กลุ่มงานที่ ${j + 1} งานที่ ${n + 1}: ยังไม่ได้กรอกชื่องาน`); });
+          x.units.forEach((u, n) => {
+            const where = `กลุ่มบริหารลำดับที่ ${k + 1} กลุ่มงานที่ ${j + 1} งานที่ ${n + 1}`;
+            if (!String(u.name || "").trim()) errs.push(`${where}: ยังไม่ได้กรอกชื่องาน`);
+            u.subs.forEach((s, m) => { if (!String(s || "").trim()) errs.push(`${where} งานย่อยที่ ${m + 1}: ยังไม่ได้กรอกชื่องานย่อย`); });
+          });
         });
       });
     }
@@ -170,7 +174,8 @@
     check: () => ({ id: M.uid(), text: "" }),
     doc: () => ({ id: "d" + M.uid(), title: "", category: "ประกาศ", url: "", note: "" }),
     adminGroup: () => ({ name: "", sections: [] }),
-    adminUnit: () => "",
+    adminUnit: () => ({ name: "", subs: [] }),
+    adminSub: () => "",
     pdcaStep: (list) => ({ step: list.reduce((m, p) => Math.max(m, Number(p.step) || 0), 0) + 1, phase: "A", title: "", tasks: [], owner: "", output: "" }),
     calItem: () => ({ period: "", months: [1, 1], steps: [], activity: "" }),
     adminSection: () => ({ name: "", units: [] }),
@@ -291,7 +296,7 @@
       if (!el.placeholder) el.placeholder = " "; // ให้ :placeholder-shown ทำงาน
     });
   }
-  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|schoolInfo\.name|pdca\.\d+\.(step|title)|calendar\.\d+\.(period|activity)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+))|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
+  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|schoolInfo\.name|pdca\.\d+\.(step|title)|calendar\.\d+\.(period|activity)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+\.(name|subs\.\d+)))|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
 
   // ให้ช่องข้อความสูงพอดีกับเนื้อหา อ่านได้ครบโดยไม่ต้องเลื่อนในช่อง
   function autosize(t) {
@@ -477,7 +482,7 @@
   }
 
   // ---------- โครงสร้างการบริหาร (3 หน้าย่อย: กลุ่มบริหาร → กลุ่มงาน → งาน แก้ข้อมูลก้อนเดียวกัน บันทึกพร้อมกัน)
-  const AS_VIEWS = [["groups", "กำหนดกลุ่มบริหาร"], ["sections", "กำหนดกลุ่มงาน"], ["units", "กำหนดงาน"]];
+  const AS_VIEWS = [["groups", "กำหนดกลุ่มบริหาร"], ["sections", "กำหนดกลุ่มงาน"], ["units", "กำหนดงาน"], ["subs", "กำหนดงานย่อย"]];
   const AS_G = "adminStructure.groups";
   const asTabs = () => `<div class="sub-tabs" role="tablist" aria-label="หน้าย่อยของโครงสร้างการบริหาร">${AS_VIEWS.map(([k, t]) =>
     `<button type="button" role="tab" class="sub-tab ${st.asView === k ? "on" : ""}" aria-selected="${st.asView === k}" data-act="as-view" data-view="${k}">${t}</button>`).join("")}</div>`;
@@ -492,6 +497,10 @@
     const g = gs[st.asG];
     if (g) st.asS = Math.min(st.asS, Math.max(0, g.sections.length - 1));
     const sec = g && g.sections[st.asS];
+    if (sec) st.asU = Math.min(st.asU, Math.max(0, sec.units.length - 1));
+    const unit = sec && sec.units[st.asU];
+    const U = `${AS_G}.${st.asG}.sections.${st.asS}.units`;
+    const noSec = `<div class="adm-card"><p class="empty">กลุ่มบริหารนี้ยังไม่มีกลุ่มงาน เพิ่มได้ที่ "กำหนดกลุ่มงาน"</p></div>`;
     const lines = (path, label, list) => `<label class="field">${label} <small>บรรทัดละ 1 รายการ</small>
       <textarea rows="3" data-type="lines" data-bind="${path}">${esc(list.join("\n"))}</textarea></label>`;
     const noGroup = `<div class="adm-card"><p class="empty">ยังไม่มีกลุ่มบริหาร เพิ่มได้ที่ "กำหนดกลุ่มบริหาร"</p></div>`;
@@ -518,11 +527,20 @@
       units: () => !g ? noGroup : `
         ${asPick("เลือกกลุ่มบริหาร", gs, st.asG, "as-g")}
         ${g.sections.length ? asPick("เลือกกลุ่มงาน", g.sections, st.asS, "as-s") : ""}
-        ${!sec ? `<div class="adm-card"><p class="empty">กลุ่มบริหารนี้ยังไม่มีกลุ่มงาน เพิ่มได้ที่ "กำหนดกลุ่มงาน"</p></div>` : card(`งานใน${esc(sec.name || "กลุ่มงานนี้")}`, `
+        ${!sec ? noSec : card(`งานใน${esc(sec.name || "กลุ่มงานนี้")}`, `
           <ol class="ads-list">${sec.units.map((u, k) => `<li class="ads-item"><b class="ads-no">${k + 1}</b>
-            <input data-bind="${AS_G}.${st.asG}.sections.${st.asS}.units.${k}" value="${esc(u)}" aria-label="ชื่องานที่ ${k + 1}" placeholder="เช่น งานทะเบียน">
-            ${rowTools(`${AS_G}.${st.asG}.sections.${st.asS}.units`, k, sec.units.length, "งาน")}</li>`).join("") || `<li class="empty">ยังไม่มีงาน</li>`}</ol>
-          <button type="button" class="btn add-btn" data-act="add" data-list="${AS_G}.${st.asG}.sections.${st.asS}.units" data-kind="adminUnit">+ เพิ่มงาน</button>`, { meta: `${sec.units.length} งาน` })}`,
+            <input data-bind="${U}.${k}.name" value="${esc(u.name)}" aria-label="ชื่องานที่ ${k + 1}" placeholder="เช่น งานทะเบียน">
+            <small>${u.subs.length} งานย่อย</small>${rowTools(U, k, sec.units.length, "งาน")}</li>`).join("") || `<li class="empty">ยังไม่มีงาน</li>`}</ol>
+          <button type="button" class="btn add-btn" data-act="add" data-list="${U}" data-kind="adminUnit">+ เพิ่มงาน</button>`, { meta: `${sec.units.length} งาน` })}`,
+      subs: () => !g ? noGroup : `
+        ${asPick("เลือกกลุ่มบริหาร", gs, st.asG, "as-g")}
+        ${g.sections.length ? asPick("เลือกกลุ่มงาน", g.sections, st.asS, "as-s") : ""}
+        ${sec && sec.units.length ? asPick("เลือกงาน", sec.units, st.asU, "as-u") : ""}
+        ${!sec ? noSec : !unit ? `<div class="adm-card"><p class="empty">กลุ่มงานนี้ยังไม่มีงาน เพิ่มได้ที่ "กำหนดงาน"</p></div>` : card(`งานย่อยใน${esc(unit.name || "งานนี้")}`, `
+          <ol class="ads-list">${unit.subs.map((x, k) => `<li class="ads-item"><b class="ads-no">${k + 1}</b>
+            <input data-bind="${U}.${st.asU}.subs.${k}" value="${esc(x)}" aria-label="ชื่องานย่อยที่ ${k + 1}" placeholder="เช่น งานรับนักเรียน">
+            ${rowTools(`${U}.${st.asU}.subs`, k, unit.subs.length, "งานย่อย")}</li>`).join("") || `<li class="empty">ยังไม่มีงานย่อย</li>`}</ol>
+          <button type="button" class="btn add-btn" data-act="add" data-list="${U}.${st.asU}.subs" data-kind="adminSub">+ เพิ่มงานย่อย</button>`, { meta: `${unit.subs.length} งานย่อย` })}`,
     };
     return `<div class="adm-stack">${asTabs()}${views[st.asView]()}</div>`;
   }
@@ -633,7 +651,7 @@
     const { list, failed } = st.staff;
     if (failed) return card("ข้อมูลบุคลากร", `<p class="hint">โหลดข้อมูลบุคลากรไม่สำเร็จ <button type="button" class="btn small" data-act="reload-staff">ลองใหม่</button></p>`);
     // รายชื่อกลุ่มสาระ/ฝ่าย: จากที่กรอกไว้แล้ว + กลุ่มงานในโครงสร้างการบริหาร
-    const depts = [...new Set(list.map((s) => s.dept).concat(st.draft.adminStructure.groups.flatMap((g) => g.sections.flatMap((x) => [x.name, ...x.units]))).filter(Boolean))];
+    const depts = [...new Set(list.map((s) => s.dept).concat(st.draft.adminStructure.groups.flatMap((g) => g.sections.flatMap((x) => [x.name, ...x.units.map((u) => u.name)]))).filter(Boolean))];
     const on = list.filter((s) => s.active).length;
     return `<div class="adm-stack">
       ${card("เพิ่มบุคลากร", `<ol class="doc-edit">${staffRow({ active: true })}</ol>`)}
@@ -1073,8 +1091,9 @@
         if (st.tab !== "adminStructure") { if (!confirmDiscard()) return; st.tab = "adminStructure"; st.errors = []; window.scrollTo(0, 0); }
         st.asView = el.dataset.view; render(); return;
       }
-      if (act === "as-g") { st.asG = Number(el.dataset.index); st.asS = 0; render(); return; }
-      if (act === "as-s") { st.asS = Number(el.dataset.index); render(); return; }
+      if (act === "as-g") { st.asG = Number(el.dataset.index); st.asS = 0; st.asU = 0; render(); return; }
+      if (act === "as-s") { st.asS = Number(el.dataset.index); st.asU = 0; render(); return; }
+      if (act === "as-u") { st.asU = Number(el.dataset.index); render(); return; }
       if (act === "pick-std") {
         st.std = Number(el.dataset.index);
         st.open.add(`iss-${st.std}-0`);
