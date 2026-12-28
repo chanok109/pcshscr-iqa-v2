@@ -195,7 +195,7 @@
         <span>${no || NAV_ICONS[key] ? `<b class="step-no">${no || NAV_ICONS[key]}</b>` : ""}${esc(title(key))}</span>
         ${label ? `<small class="step-tag ${shown[1]}" ${cur ? `id="adm-tab-tag"` : ""} data-label="${label}" data-cls="${cls}">${shown[0]}</small>` : ""}</button>`;
     };
-    const GROUPS = { 1: "ตั้งค่า", 2: "ทิศทางโรงเรียน", 8: "แผนและมาตรฐาน" };
+    const GROUPS = { 1: "การตั้งค่า", 2: "กำหนดทิศทางการบริหาร", 9: "กำหนดมาตรฐาน" };
     const steps = M.SECTIONS.filter((x) => x.no).map((x) => (GROUPS[x.no] ? `<p class="adm-nav-sep">${GROUPS[x.no]}</p>` : "")
       + navBtn(x.key, x.no, STATUS[M.sectionStatus(savedCfg, x.key, yearSaved)])).join("");
     const others = navBtn("documents", null, STATUS[M.sectionStatus(savedCfg, "documents", yearSaved)])
