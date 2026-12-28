@@ -2593,13 +2593,13 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
 .fc-c .l { left: calc((100% - var(--fc-gap)) / 4); }
 .fc-c .r { left: calc(100% - (100% - var(--fc-gap)) / 4); }
 .fc-c .m { display: none; left: 50%; }
-.fc-lbl { position: absolute; left: calc(50% + 12px); top: 50%; transform: translateY(-50%); color: var(--c-navy); font-size: 13px; font-weight: 700; }
+.fc-lbl { white-space: nowrap; position: absolute; left: calc(50% + 12px); top: 50%; transform: translateY(-50%); color: var(--c-navy); font-size: 13px; font-weight: 700; }
 /* จุดตัดสินใจและเส้นย้อนกลับ */
 .fc-dec-row { position: relative; display: grid; place-items: center; height: 88px; }
 .fc-dec { display: grid; place-items: center; width: 300px; height: 88px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   background: linear-gradient(135deg, #f6e7c4, #e9cf8f); color: var(--c-navy); font-weight: 700; font-size: 15px; }
 .fc-dec-row::after { content: ""; position: absolute; left: calc(50% + 150px); right: 0; top: calc(50% - 1px); height: 2px; background: var(--fc-loop); }
-.fc-found { position: absolute; right: 18px; top: calc(50% - 1.75em); color: #c9561a; font-weight: 700; font-size: 13px; }
+.fc-found { white-space: nowrap; position: absolute; right: 18px; top: calc(50% - 1.75em); color: #c9561a; font-weight: 700; font-size: 13px; }
 .fc-rail { grid-column: 3 !important; grid-row: 9 / 14; margin: 28px 0 44px calc(-1 * var(--fc-gap)); border: 2px solid var(--fc-loop); border-left: 0; border-radius: 0 14px 14px 0; position: relative; }
 .fc-rail::before { content: ""; position: absolute; left: -1px; top: -7px; border: 6px solid transparent; border-left: 0; border-right: 9px solid var(--fc-loop); }
 .fc-loop-note { display: none; }
