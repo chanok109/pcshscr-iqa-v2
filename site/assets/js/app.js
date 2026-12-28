@@ -513,14 +513,26 @@
   }
 
   // ---------- โครงสร้าง ----------
+  // ไอคอนหน้ารายการคณะกรรมการ/ภาคีเครือข่าย (Lucide) วนตามลำดับ เพราะจำนวนรายการมาจากหลังบ้าน
+  const ORG_ICONS = {
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    landmark: '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/>',
+    talk: '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
+  };
+  const orgSide = (list, cls, icons) => `<ul class="org2-side ${cls}">${list.map((x, k) =>
+    `<li><span class="org2-ic" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24">${ORG_ICONS[icons[k % icons.length]]}</svg></span>${esc(x)}</li>`).join("")}</ul>`;
+
   function renderStructure() {
     const A = D.admin;
     $("#admin-structure").innerHTML = `
       <div class="org2">
         <div class="org2-top">
-          <ul class="org2-side left">${A.boards.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-          <div class="org2-head">${esc(A.head)}</div>
-          <ul class="org2-side right">${A.partners.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <div class="org2-head"><span class="org2-head-ic" aria-hidden="true"><svg class="icon"><use href="#i-school"/></svg></span>${esc(A.head)}</div>
+          ${orgSide(A.boards, "left", ["users", "landmark", "talk"])}
+          <span class="org2-link" aria-hidden="true"></span>
+          ${orgSide(A.partners, "right", ["users", "heart", "share"])}
         </div>
         <ol class="org2-groups">${A.groups.map((g, gi) => {
           const n = g.sections.reduce((t, s) => t + s.units.length, 0);
