@@ -2622,3 +2622,5 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
   .fc-lbl { color: var(--text); }
   .fc-loop-note { background: rgba(244, 124, 50, .14); color: #f9a76c; }
 }
+/* หน้าแรก: ซ่อนเมนูท้ายเว็บ เหลือ 2 คอลัมน์ */
+@media (min-width: 901px) { .foot-grid:has(> .foot-nav[hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

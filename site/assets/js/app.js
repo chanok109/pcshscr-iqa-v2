@@ -501,6 +501,10 @@
       <h2 class="sch-h2">ค่านิยมองค์กร ${esc(sc.values.name)}</h2>
       <ol class="sch-values">${sc.values.items.map(([l, en, th]) => `<li><b>${esc(l)}</b><strong>${esc(en)}</strong><span>${esc(th)}</span></li>`).join("")}</ol>`;
 
+  }
+
+  // ---------- โครงสร้าง ----------
+  function renderStructure() {
     const A = D.admin;
     $("#admin-structure").innerHTML = `
       <div class="org2">
@@ -518,10 +522,6 @@
           </li>`;
         }).join("")}</ol>
       </div>`;
-  }
-
-  // ---------- โครงสร้าง ----------
-  function renderStructure() {
     $("#org-standards").innerHTML = D.standards.map((s) =>
       `<div class="org-node small" ${scAttr(s)}><b class="org-no">${s.code}</b><span class="org-k">คณะทำงาน</span><strong>มาตรฐานที่ ${s.code}</strong><small>${esc(s.name)}</small></div>`).join("");
     $("#roles-table tbody").innerHTML = D.roles.map((r) =>
@@ -1072,6 +1072,7 @@
     const denied = !locked && page === "admin" && !can("admin");
     $$(".page").forEach((p) => { p.hidden = p.id !== (locked ? "page-login" : denied ? "page-denied" : "page-" + page); });
     $$("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + page));
+    $(".foot-nav").hidden = page === "home"; // หน้าแรกมีการ์ดทางลัดครบแล้ว เมนูท้ายเว็บจึงซ้ำ
     if (locked) {
       store.renderButton($("#gsi-page"));
     } else if (!denied) {
