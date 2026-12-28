@@ -43,9 +43,18 @@
         name: String((g && g.name) || ""),
         sections: (Array.isArray(g && g.sections) ? g.sections : []).map((x) => ({
           name: String((x && x.name) || ""),
-          // งานเดิมเก็บเป็นข้อความ: แปลงเป็น { name, subs } (subs = งานย่อย)
-          units: (Array.isArray(x && x.units) ? x.units : []).map((u) => (u && typeof u === "object"
-            ? { name: String(u.name ?? ""), subs: strs(u.subs) } : { name: String(u ?? ""), subs: [] })),
+          // 5 ระดับ: กลุ่มบริหาร > กลุ่มงาน > งานหลัก (units) > งานย่อย (subs) > กิจกรรม (activities)
+          // ข้อมูลเดิมที่งานหลัก/งานย่อยเป็นข้อความ แปลงเป็น { name, ... }
+          units: (Array.isArray(x && x.units) ? x.units : []).map((u) => {
+            const o = u && typeof u === "object" ? u : { name: u };
+            return {
+              name: String(o.name ?? ""),
+              subs: (Array.isArray(o.subs) ? o.subs : []).map((s) => {
+                const b = s && typeof s === "object" ? s : { name: s };
+                return { name: String(b.name ?? ""), activities: strs(b.activities) };
+              }),
+            };
+          }),
         })),
       })),
     };

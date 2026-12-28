@@ -552,14 +552,18 @@
       ws["!autofilter"] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: header.length - 1 } }) };
       X.utils.book_append_sheet(wb, ws, name);
     };
-    // หนึ่งแถวต่องานย่อย งานที่ไม่มีงานย่อยได้หนึ่งแถว
+    // หนึ่งแถวต่อกิจกรรม ระดับที่ไม่มีรายการลูกได้หนึ่งแถว
     const rows = [];
     a.groups.forEach((g, gi) => g.sections.forEach((s) => s.units.forEach((u, ui) => {
       const base = [`${gi + 1}. ${g.name}`, s.name, ui + 1, u.name];
-      if (!u.subs.length) rows.push([...base, "", ""]);
-      u.subs.forEach((x, k) => rows.push([...base, k + 1, x]));
+      if (!u.subs.length) rows.push([...base, "", "", "", ""]);
+      u.subs.forEach((x, k) => {
+        const sub = [...base, `${ui + 1}.${k + 1}`, x.name];
+        if (!x.activities.length) rows.push([...sub, "", ""]);
+        x.activities.forEach((t, j) => rows.push([...sub, `${ui + 1}.${k + 1}.${j + 1}`, t]));
+      });
     })));
-    add("โครงสร้างการบริหาร", ["กลุ่มบริหาร", "กลุ่มงาน", "ลำดับงาน", "งาน", "ลำดับงานย่อย", "งานย่อย"], rows, [34, 34, 9, 44, 12, 44]);
+    add("โครงสร้างการบริหาร", ["กลุ่มบริหาร", "กลุ่มงาน", "ลำดับงานหลัก", "งานหลัก", "ลำดับงานย่อย", "งานย่อย", "ลำดับกิจกรรม", "กิจกรรม"], rows, [34, 34, 11, 40, 12, 40, 12, 40]);
     add("ผู้บริหารและภาคี", ["ประเภท", "รายการ"],
       [["ผู้บริหารสูงสุด", a.head], ...a.boards.map((x) => ["คณะกรรมการ", x]), ...a.partners.map((x) => ["ภาคีเครือข่าย", x])], [18, 60]);
     const file = `โครงสร้างการบริหาร-${cfg.academicYear}.xlsx`;
@@ -597,7 +601,10 @@
         body.push(para(s.name, { bold: true, color: "B4500F", before: 80, keepNext: true }));
         s.units.forEach((u, ui) => {
           body.push(para(`${ui + 1}. ${u.name}`, { left: 567, hanging: 397, keepNext: u.subs.length > 0 }));
-          u.subs.forEach((x, k) => body.push(para(`${ui + 1}.${k + 1} ${x}`, { left: 1134, hanging: 567, size: 30, keepNext: k < u.subs.length - 1 })));
+          u.subs.forEach((x, k) => {
+            body.push(para(`${ui + 1}.${k + 1} ${x.name}`, { left: 1134, hanging: 567, size: 30, keepNext: k < u.subs.length - 1 || x.activities.length > 0 }));
+            x.activities.forEach((t, j) => body.push(para(`${ui + 1}.${k + 1}.${j + 1} ${t}`, { left: 1814, hanging: 680, size: 28, color: "444444", keepNext: j < x.activities.length - 1 })));
+          });
         });
       });
     });

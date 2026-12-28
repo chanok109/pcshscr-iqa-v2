@@ -66,8 +66,9 @@ assert.equal(M.normalizeYear({}).adminStructure.groups.length, 4);
 const asx = M.normalizeYear({ adminStructure: { head: "ผอ.", boards: ["ก"], groups: [{ name: "กลุ่ม", sections: [{ name: "งาน" }] }] } }).adminStructure;
 assert.deepEqual(plain(asx), { head: "ผอ.", boards: ["ก"], partners: [], groups: [{ name: "กลุ่ม", sections: [{ name: "งาน", units: [] }] }] });
 // งานแบบเดิม (ข้อความ) แปลงเป็น { name, subs } และงานแบบใหม่คงงานย่อยไว้
-const asu = M.normalizeYear({ adminStructure: { groups: [{ name: "ก", sections: [{ name: "ข", units: ["งานเก่า", { name: "งานใหม่", subs: ["ย่อย", 5] }] }] }] } }).adminStructure;
-assert.deepEqual(plain(asu.groups[0].sections[0].units), [{ name: "งานเก่า", subs: [] }, { name: "งานใหม่", subs: ["ย่อย", "5"] }]);
+const asu = M.normalizeYear({ adminStructure: { groups: [{ name: "ก", sections: [{ name: "ข", units: ["งานเก่า", { name: "งานใหม่", subs: ["ย่อย", { name: "ย่อย2", activities: ["ค่าย", 5] }] }] }] }] } }).adminStructure;
+assert.deepEqual(plain(asu.groups[0].sections[0].units), [{ name: "งานเก่า", subs: [] },
+  { name: "งานใหม่", subs: [{ name: "ย่อย", activities: [] }, { name: "ย่อย2", activities: ["ค่าย", "5"] }] }]);
 assert.ok(M.normalizeYear({}).adminStructure.groups[0].sections[0].units.every((u) => typeof u.name === "string" && Array.isArray(u.subs)));
 // การเชื่อมกลยุทธ์ที่อ้างถึงเป้าหมาย/มาตรฐานที่ถูกลบแล้ว ถูกตัดทิ้งตอน normalize (ลบในขั้น 6/9 แล้วบันทึกเฉพาะขั้นนั้นได้)
 const linked = M.normalizeYear({ goals: [{ id: "g1", code: "1", text: "x" }], standards: [{ code: "1", issues: [] }],

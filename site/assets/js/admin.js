@@ -18,7 +18,7 @@
   };
   const UNITS = ["%", "คน", "ผลงาน", "รางวัล", "ครั้ง/ปี", "ทุน", "เครือข่าย", "ชิ้น", "เรื่อง"];
 
-  const st = { asView: "groups", asG: 0, asS: 0, asU: 0, sub: "std", tab: "years", users: null, staff: null, year: null, draft: null, saved: "", errors: [], std: 0, open: new Set(["iss-0-0"]), bound: false };
+  const st = { asView: "groups", asG: 0, asS: 0, asU: 0, asB: 0, sub: "std", tab: "years", users: null, staff: null, year: null, draft: null, saved: "", errors: [], std: 0, open: new Set(["iss-0-0"]), bound: false };
 
   // ---------------------------------------------------------------- helpers
   const isDirty = () => Boolean(st.draft) && JSON.stringify(st.draft) !== st.saved;
@@ -109,9 +109,12 @@
         g.sections.forEach((x, j) => {
           if (!String(x.name || "").trim()) errs.push(`กลุ่มบริหารลำดับที่ ${k + 1} กลุ่มงานที่ ${j + 1}: ยังไม่ได้กรอกชื่อกลุ่มงาน`);
           x.units.forEach((u, n) => {
-            const where = `กลุ่มบริหารลำดับที่ ${k + 1} กลุ่มงานที่ ${j + 1} งานที่ ${n + 1}`;
-            if (!String(u.name || "").trim()) errs.push(`${where}: ยังไม่ได้กรอกชื่องาน`);
-            u.subs.forEach((s, m) => { if (!String(s || "").trim()) errs.push(`${where} งานย่อยที่ ${m + 1}: ยังไม่ได้กรอกชื่องานย่อย`); });
+            const where = `กลุ่มบริหารลำดับที่ ${k + 1} กลุ่มงานที่ ${j + 1} งานหลักที่ ${n + 1}`;
+            if (!String(u.name || "").trim()) errs.push(`${where}: ยังไม่ได้กรอกชื่องานหลัก`);
+            u.subs.forEach((s, m) => {
+              if (!String(s.name || "").trim()) errs.push(`${where} งานย่อยที่ ${m + 1}: ยังไม่ได้กรอกชื่องานย่อย`);
+              s.activities.forEach((t, q) => { if (!String(t || "").trim()) errs.push(`${where} งานย่อยที่ ${m + 1} กิจกรรมที่ ${q + 1}: ยังไม่ได้กรอกชื่อกิจกรรม`); });
+            });
           });
         });
       });
@@ -175,7 +178,8 @@
     doc: () => ({ id: "d" + M.uid(), title: "", category: "ประกาศ", url: "", note: "" }),
     adminGroup: () => ({ name: "", sections: [] }),
     adminUnit: () => ({ name: "", subs: [] }),
-    adminSub: () => "",
+    adminSub: () => ({ name: "", activities: [] }),
+    adminAct: () => "",
     pdcaStep: (list) => ({ step: list.reduce((m, p) => Math.max(m, Number(p.step) || 0), 0) + 1, phase: "A", title: "", tasks: [], owner: "", output: "" }),
     calItem: () => ({ period: "", months: [1, 1], steps: [], activity: "" }),
     adminSection: () => ({ name: "", units: [] }),
@@ -195,7 +199,7 @@
     goals: "อุดมการณ์และเป้าหมายการพัฒนาของโรงเรียน ใช้เชื่อมโยงกับกลยุทธ์",
     tasks: "ภารกิจของโรงเรียน เรียงเป็นข้อ",
     strategies: "กลยุทธ์ของโรงเรียน และมาตรฐาน/เป้าหมายที่แต่ละกลยุทธ์ขับเคลื่อน",
-    adminStructure: "ผังโครงสร้างการบริหารโรงเรียนที่แสดงในหน้าโครงสร้าง: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย กลุ่มบริหาร และงานในแต่ละกลุ่ม",
+    adminStructure: "ผังโครงสร้างการบริหารโรงเรียนที่แสดงในหน้าโครงสร้าง: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย กลุ่มบริหาร กลุ่มงาน งานหลัก งานย่อย และกิจกรรม",
     standards: "มาตรฐาน ประเด็นพิจารณา ตัวชี้วัด และค่าเป้าหมาย ตามประกาศของโรงเรียน",
     documents: "ลิงก์เอกสารให้ครูเปิดหรือดาวน์โหลดจากหน้าแรก เช่น ประกาศ คำสั่ง แบบฟอร์ม คู่มือ",
     staff: "รายชื่อครูและบุคลากรของโรงเรียน ใช้กำหนดคณะทำงาน เห็นได้เฉพาะผู้ดูแลระบบ ไม่ผูกกับปีการศึกษา",
@@ -296,7 +300,7 @@
       if (!el.placeholder) el.placeholder = " "; // ให้ :placeholder-shown ทำงาน
     });
   }
-  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|schoolInfo\.name|pdca\.\d+\.(step|title)|calendar\.\d+\.(period|activity)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+\.(name|subs\.\d+)))|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
+  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|schoolInfo\.name|pdca\.\d+\.(step|title)|calendar\.\d+\.(period|activity)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+\.(name|subs\.\d+\.(name|activities\.\d+))))|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
 
   // ให้ช่องข้อความสูงพอดีกับเนื้อหา อ่านได้ครบโดยไม่ต้องเลื่อนในช่อง
   function autosize(t) {
@@ -482,7 +486,7 @@
   }
 
   // ---------- โครงสร้างการบริหาร (3 หน้าย่อย: กลุ่มบริหาร → กลุ่มงาน → งาน แก้ข้อมูลก้อนเดียวกัน บันทึกพร้อมกัน)
-  const AS_VIEWS = [["groups", "กำหนดกลุ่มบริหาร"], ["sections", "กำหนดกลุ่มงาน"], ["units", "กำหนดงาน"], ["subs", "กำหนดงานย่อย"]];
+  const AS_VIEWS = [["groups", "กำหนดกลุ่มบริหาร"], ["sections", "กำหนดกลุ่มงาน"], ["units", "กำหนดงานหลัก"], ["subs", "กำหนดงานย่อย"], ["acts", "กำหนดกิจกรรม"]];
   const AS_G = "adminStructure.groups";
   const asTabs = () => `<div class="sub-tabs" role="tablist" aria-label="หน้าย่อยของโครงสร้างการบริหาร">${AS_VIEWS.map(([k, t]) =>
     `<button type="button" role="tab" class="sub-tab ${st.asView === k ? "on" : ""}" aria-selected="${st.asView === k}" data-act="as-view" data-view="${k}">${t}</button>`).join("")}</div>`;
@@ -499,6 +503,9 @@
     const sec = g && g.sections[st.asS];
     if (sec) st.asU = Math.min(st.asU, Math.max(0, sec.units.length - 1));
     const unit = sec && sec.units[st.asU];
+    if (unit) st.asB = Math.min(st.asB, Math.max(0, unit.subs.length - 1));
+    const subw = unit && unit.subs[st.asB];
+    const noUnit = `<div class="adm-card"><p class="empty">กลุ่มงานนี้ยังไม่มีงานหลัก เพิ่มได้ที่ "กำหนดงานหลัก"</p></div>`;
     const U = `${AS_G}.${st.asG}.sections.${st.asS}.units`;
     const noSec = `<div class="adm-card"><p class="empty">กลุ่มบริหารนี้ยังไม่มีกลุ่มงาน เพิ่มได้ที่ "กำหนดกลุ่มงาน"</p></div>`;
     const lines = (path, label, list) => `<label class="field">${label} <small>บรรทัดละ 1 รายการ</small>
@@ -515,39 +522,50 @@
         ${card("กลุ่มบริหาร", `
           <ol class="ads-list">${gs.map((x, gi) => `<li class="ads-item"><b class="ads-no">${gi + 1}</b>
             <input data-bind="${AS_G}.${gi}.name" value="${esc(x.name)}" aria-label="ชื่อกลุ่มบริหารที่ ${gi + 1}" placeholder="เช่น กลุ่มบริหารวิชาการ">
-            <small>${x.sections.length} กลุ่มงาน · ${unitCount(x)} งาน</small>${rowTools(AS_G, gi, gs.length, "กลุ่มบริหาร")}</li>`).join("") || `<li class="empty">ยังไม่มีกลุ่มบริหาร</li>`}</ol>
+            <small>${x.sections.length} กลุ่มงาน · ${unitCount(x)} งานหลัก</small>${rowTools(AS_G, gi, gs.length, "กลุ่มบริหาร")}</li>`).join("") || `<li class="empty">ยังไม่มีกลุ่มบริหาร</li>`}</ol>
           <button type="button" class="btn add-btn" data-act="add" data-list="${AS_G}" data-kind="adminGroup">+ เพิ่มกลุ่มบริหาร</button>`, { meta: `${gs.length} กลุ่ม` })}`,
       sections: () => !g ? noGroup : `
         ${asPick("เลือกกลุ่มบริหาร", gs, st.asG, "as-g")}
         ${card(`กลุ่มงานใน${esc(g.name || "กลุ่มบริหารนี้")}`, `
           <ol class="ads-list">${g.sections.map((x, si) => `<li class="ads-item"><b class="ads-no">${si + 1}</b>
             <input data-bind="${AS_G}.${st.asG}.sections.${si}.name" value="${esc(x.name)}" aria-label="ชื่อกลุ่มงานที่ ${si + 1}" placeholder="เช่น กลุ่มงานวิชาการ">
-            <small>${x.units.length} งาน</small>${rowTools(`${AS_G}.${st.asG}.sections`, si, g.sections.length, "กลุ่มงาน")}</li>`).join("") || `<li class="empty">ยังไม่มีกลุ่มงาน</li>`}</ol>
+            <small>${x.units.length} งานหลัก</small>${rowTools(`${AS_G}.${st.asG}.sections`, si, g.sections.length, "กลุ่มงาน")}</li>`).join("") || `<li class="empty">ยังไม่มีกลุ่มงาน</li>`}</ol>
           <button type="button" class="btn add-btn" data-act="add" data-list="${AS_G}.${st.asG}.sections" data-kind="adminSection">+ เพิ่มกลุ่มงาน</button>`, { meta: `${g.sections.length} กลุ่มงาน` })}`,
       units: () => !g ? noGroup : `
         ${asPick("เลือกกลุ่มบริหาร", gs, st.asG, "as-g")}
         ${g.sections.length ? asPick("เลือกกลุ่มงาน", g.sections, st.asS, "as-s") : ""}
-        ${!sec ? noSec : card(`งานใน${esc(sec.name || "กลุ่มงานนี้")}`, `
+        ${!sec ? noSec : card(`งานหลักใน${esc(sec.name || "กลุ่มงานนี้")}`, `
           <ol class="ads-list">${sec.units.map((u, k) => `<li class="ads-item"><b class="ads-no">${k + 1}</b>
-            <input data-bind="${U}.${k}.name" value="${esc(u.name)}" aria-label="ชื่องานที่ ${k + 1}" placeholder="เช่น งานทะเบียน">
-            <small>${u.subs.length} งานย่อย</small>${rowTools(U, k, sec.units.length, "งาน")}</li>`).join("") || `<li class="empty">ยังไม่มีงาน</li>`}</ol>
-          <button type="button" class="btn add-btn" data-act="add" data-list="${U}" data-kind="adminUnit">+ เพิ่มงาน</button>`, { meta: `${sec.units.length} งาน` })}`,
+            <input data-bind="${U}.${k}.name" value="${esc(u.name)}" aria-label="ชื่องานหลักที่ ${k + 1}" placeholder="เช่น งานกิจกรรมพัฒนาผู้เรียน">
+            <small>${u.subs.length} งานย่อย</small>${rowTools(U, k, sec.units.length, "งานหลัก")}</li>`).join("") || `<li class="empty">ยังไม่มีงานหลัก</li>`}</ol>
+          <button type="button" class="btn add-btn" data-act="add" data-list="${U}" data-kind="adminUnit">+ เพิ่มงานหลัก</button>`, { meta: `${sec.units.length} งานหลัก` })}`,
       subs: () => !g ? noGroup : `
         ${asPick("เลือกกลุ่มบริหาร", gs, st.asG, "as-g")}
         ${g.sections.length ? asPick("เลือกกลุ่มงาน", g.sections, st.asS, "as-s") : ""}
-        ${sec && sec.units.length ? asPick("เลือกงาน", sec.units, st.asU, "as-u") : ""}
-        ${!sec ? noSec : !unit ? `<div class="adm-card"><p class="empty">กลุ่มงานนี้ยังไม่มีงาน เพิ่มได้ที่ "กำหนดงาน"</p></div>` : card(`งานย่อยใน${esc(unit.name || "งานนี้")}`, `
+        ${sec && sec.units.length ? asPick("เลือกงานหลัก", sec.units, st.asU, "as-u") : ""}
+        ${!sec ? noSec : !unit ? noUnit : card(`งานย่อยใน${esc(unit.name || "งานหลักนี้")}`, `
           <ol class="ads-list">${unit.subs.map((x, k) => `<li class="ads-item"><b class="ads-no">${k + 1}</b>
-            <input data-bind="${U}.${st.asU}.subs.${k}" value="${esc(x)}" aria-label="ชื่องานย่อยที่ ${k + 1}" placeholder="เช่น งานรับนักเรียน">
-            ${rowTools(`${U}.${st.asU}.subs`, k, unit.subs.length, "งานย่อย")}</li>`).join("") || `<li class="empty">ยังไม่มีงานย่อย</li>`}</ol>
+            <input data-bind="${U}.${st.asU}.subs.${k}.name" value="${esc(x.name)}" aria-label="ชื่องานย่อยที่ ${k + 1}" placeholder="เช่น งานพัฒนาคุณลักษณะและทักษะชีวิตของผู้เรียน">
+            <small>${x.activities.length} กิจกรรม</small>${rowTools(`${U}.${st.asU}.subs`, k, unit.subs.length, "งานย่อย")}</li>`).join("") || `<li class="empty">ยังไม่มีงานย่อย</li>`}</ol>
           <button type="button" class="btn add-btn" data-act="add" data-list="${U}.${st.asU}.subs" data-kind="adminSub">+ เพิ่มงานย่อย</button>`, { meta: `${unit.subs.length} งานย่อย` })}`,
+      acts: () => !g ? noGroup : `
+        ${asPick("เลือกกลุ่มบริหาร", gs, st.asG, "as-g")}
+        ${g.sections.length ? asPick("เลือกกลุ่มงาน", g.sections, st.asS, "as-s") : ""}
+        ${sec && sec.units.length ? asPick("เลือกงานหลัก", sec.units, st.asU, "as-u") : ""}
+        ${unit && unit.subs.length ? asPick("เลือกงานย่อย", unit.subs, st.asB, "as-b") : ""}
+        ${!sec ? noSec : !unit ? noUnit : !subw ? `<div class="adm-card"><p class="empty">งานหลักนี้ยังไม่มีงานย่อย เพิ่มได้ที่ "กำหนดงานย่อย"</p></div>` : card(`กิจกรรมใน${esc(subw.name || "งานย่อยนี้")}`, `
+          <ol class="ads-list">${subw.activities.map((t, k) => `<li class="ads-item"><b class="ads-no">${k + 1}</b>
+            <input data-bind="${U}.${st.asU}.subs.${st.asB}.activities.${k}" value="${esc(t)}" aria-label="ชื่อกิจกรรมที่ ${k + 1}" placeholder="เช่น กิจกรรมค่ายคุณธรรมและจริยธรรม">
+            ${rowTools(`${U}.${st.asU}.subs.${st.asB}.activities`, k, subw.activities.length, "กิจกรรม")}</li>`).join("") || `<li class="empty">ยังไม่มีกิจกรรม</li>`}</ol>
+          <button type="button" class="btn add-btn" data-act="add" data-list="${U}.${st.asU}.subs.${st.asB}.activities" data-kind="adminAct">+ เพิ่มกิจกรรม</button>`, { meta: `${subw.activities.length} กิจกรรม` })}`,
     };
     const dl = card("ดาวน์โหลดโครงสร้างการบริหาร", `
-      <p class="hint">ไฟล์ใช้ข้อมูลที่แสดงอยู่ในหน้านี้ รวมถึงที่ยังไม่ได้บันทึก · Word: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย และงานเรียงตามกลุ่ม · Excel: หนึ่งแถวต่องานย่อย กรองได้</p>
+      <p class="hint">ไฟล์ใช้ข้อมูลที่แสดงอยู่ในหน้านี้ รวมถึงที่ยังไม่ได้บันทึก · Word: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย และงานเรียงตามกลุ่ม 5 ระดับ · Excel: หนึ่งแถวต่อกิจกรรม กรองได้</p>
       <div class="tool-btns">
         <button type="button" class="btn primary" data-act="as-dl" data-kind="structureWord">ดาวน์โหลดไฟล์ Word</button>
         <button type="button" class="btn primary" data-act="as-dl" data-kind="structureExcel">ดาวน์โหลดไฟล์ Excel</button></div>`);
-    return `<div class="adm-stack">${asTabs()}${views[st.asView]()}${dl}</div>`;
+    const levels = `<p class="hint ads-levels">ลำดับชั้นของโครงสร้าง: ${AS_VIEWS.map(([k, t], i) => `<b>${i + 1}</b> ${t.replace("กำหนด", "")}`).join(" › ")}</p>`;
+    return `<div class="adm-stack">${asTabs()}${levels}${views[st.asView]()}${dl}</div>`;
   }
 
   // ---------- เอกสาร
@@ -1096,9 +1114,10 @@
         if (st.tab !== "adminStructure") { if (!confirmDiscard()) return; st.tab = "adminStructure"; st.errors = []; window.scrollTo(0, 0); }
         st.asView = el.dataset.view; render(); return;
       }
-      if (act === "as-g") { st.asG = Number(el.dataset.index); st.asS = 0; st.asU = 0; render(); return; }
-      if (act === "as-s") { st.asS = Number(el.dataset.index); st.asU = 0; render(); return; }
-      if (act === "as-u") { st.asU = Number(el.dataset.index); render(); return; }
+      if (act === "as-g") { st.asG = Number(el.dataset.index); st.asS = 0; st.asU = 0; st.asB = 0; render(); return; }
+      if (act === "as-s") { st.asS = Number(el.dataset.index); st.asU = 0; st.asB = 0; render(); return; }
+      if (act === "as-u") { st.asU = Number(el.dataset.index); st.asB = 0; render(); return; }
+      if (act === "as-b") { st.asB = Number(el.dataset.index); render(); return; }
       if (act === "pick-std") {
         st.std = Number(el.dataset.index);
         st.open.add(`iss-${st.std}-0`);

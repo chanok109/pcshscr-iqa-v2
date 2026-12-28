@@ -537,9 +537,9 @@
         <ol class="org2-groups">${A.groups.map((g, gi) => {
           const n = g.sections.reduce((t, s) => t + s.units.length, 0);
           return `<li class="org2-group">
-            <header><span class="org2-no">${gi + 1}</span><h3>${esc(g.name)}</h3><small>${n} งาน</small></header>
+            <header><span class="org2-no">${gi + 1}</span><h3>${esc(g.name)}</h3><small>${n} งานหลัก</small></header>
             <div class="org2-body">${g.sections.map((sec) => `<div class="org2-sec"><h4>${esc(sec.name)}</h4>
-              <ol>${sec.units.map((u) => `<li${/ประกันคุณภาพ/.test(u.name) ? ` class="hl"` : ""}>${esc(u.name)}${u.subs.length ? `<ul class="org2-subs">${u.subs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol></div>`).join("")}</div>
+              <ol>${sec.units.map((u) => `<li${/ประกันคุณภาพ/.test(u.name) ? ` class="hl"` : ""}>${esc(u.name)}${u.subs.length ? `<ul class="org2-subs">${u.subs.map((x) => `<li>${esc(x.name)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol></div>`).join("")}</div>
           </li>`;
         }).join("")}</ol>
       </div>`;
