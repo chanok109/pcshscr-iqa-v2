@@ -31,14 +31,23 @@
   const indKey = (issue, item) => `${issue.code}#${item.id}`;
   const RUBRIC = { id: "0" };
 
+  function schoolProfile(si) {
+    const o = { "ชื่อสถานศึกษา": si.name, "ชื่อภาษาอังกฤษ": si.nameEn, "ที่ตั้ง": si.address, "โทรศัพท์": si.phone, "โทรสาร": si.fax, "Email": si.email, "เว็บไซต์": si.website, "Facebook": si.facebook };
+    return BASE.school.profile.map(([k, v]) => [k, k in o ? o[k] : v]);
+  }
+
   function setModel(cfg) {
     CFG = cfg;
     D = { ...BASE, goals: cfg.goals, strategies: cfg.strategies, standards: cfg.standards, documents: cfg.documents || [], admin: cfg.adminStructure,
       // วิสัยทัศน์ เอกลักษณ์ อัตลักษณ์ พันธกิจ ภารกิจ มาจากหลังบ้าน (cfg.profile) ของปีที่เลือก
-      school: { ...BASE.school, schoolIdentity: cfg.profile.schoolIdentity, studentIdentity: cfg.profile.studentIdentity,
+      pdca: cfg.pdca, calendar: cfg.calendar,
+      // ชื่อและช่องทางติดต่อจากหลังบ้าน (cfg.schoolInfo) แทนค่าในรายการ profile เดิม ช่องว่าง = ไม่แสดง
+      school: { ...BASE.school, name: cfg.schoolInfo.name, nameEn: cfg.schoolInfo.nameEn, profile: schoolProfile(cfg.schoolInfo), schoolIdentity: cfg.profile.schoolIdentity, studentIdentity: cfg.profile.studentIdentity,
         vision: cfg.profile.vision, missions: cfg.profile.missions, tasks: cfg.profile.tasks,
         academicYear: cfg.academicYear, previousYear: cfg.previousYear } };
     AY = cfg.academicYear;
+    $$(".school-name").forEach((el) => { el.textContent = D.school.name; });
+    if ($("#foot-contact")) renderFooter();
     PY = cfg.previousYear || String(Number(AY) - 1);
     issues = D.standards.flatMap((s) => s.issues.map((i) => ({ ...i, std: s })));
     issueByCode = Object.fromEntries(issues.map((i) => [i.code, i]));
@@ -1204,8 +1213,6 @@
 
   // ---------- init ----------
   async function start() {
-    $("#school-name").textContent = D.school.name;
-    $$(".school-name").forEach((el) => { el.textContent = D.school.name; });
     setModel(M.seedYear());
     renderFooter();
     fillEvidenceOptions();

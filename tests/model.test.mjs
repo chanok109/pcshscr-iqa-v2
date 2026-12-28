@@ -51,7 +51,16 @@ assert.equal(M.sectionStatus(cfg, "tasks", true), "empty");
 assert.equal(M.sectionStatus(cfg, "vision", false), "default");
 assert.equal(M.sectionStatus(M.seedYear(), "standards", true), "saved");
 
-assert.deepEqual(plain(M.SECTIONS.map((s) => s.no)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null]);
+assert.deepEqual(plain(M.SECTIONS.map((s) => s.no)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, null]);
+// ข้อมูลโรงเรียน PDCA ปฏิทิน: config เก่าได้ค่าจาก data.js, ค่าที่บันทึกแล้วคงไว้และจัดรูปให้ครบ
+const blank = M.normalizeYear({});
+assert.ok(blank.schoolInfo.name.length > 0);
+assert.equal(blank.pdca.length, 6);
+assert.ok(blank.calendar.length > 0);
+const own = M.normalizeYear({ schoolInfo: { name: "ร.ร.ทดสอบ" }, pdca: [{ step: "2", phase: "X", title: "t" }], calendar: [{ period: "พ.ค.", months: [5], steps: ["3", "x"], activity: "a" }] });
+assert.deepEqual(plain(own.schoolInfo), { name: "ร.ร.ทดสอบ", nameEn: "", address: "", phone: "", fax: "", email: "", website: "", facebook: "" });
+assert.deepEqual(plain(own.pdca), [{ step: 2, phase: "P", title: "t", tasks: [], owner: "", output: "" }]);
+assert.deepEqual(plain(own.calendar), [{ period: "พ.ค.", months: [5, 5], steps: [3], activity: "a" }]);
 // โครงสร้างการบริหาร: config เก่าที่ไม่มีคีย์ได้ผังจาก data.js, ค่าที่บันทึกแล้วคงไว้และจัดรูปให้ครบ
 assert.equal(M.normalizeYear({}).adminStructure.groups.length, 4);
 const asx = M.normalizeYear({ adminStructure: { head: "ผอ.", boards: ["ก"], groups: [{ name: "กลุ่ม", sections: [{ name: "งาน" }] }] } }).adminStructure;

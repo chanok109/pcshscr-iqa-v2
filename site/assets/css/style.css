@@ -2667,3 +2667,10 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
   .adm-nav-sub.on { color: #fff; background: rgba(243, 241, 234, .12); }
 }
 @media (max-width: 1080px) { .adm-nav-subs { display: none; } }
+/* หลังบ้าน: ขั้นตอน PDCA และปฏิทิน */
+.field-grid.pdca-grid { grid-template-columns: 110px minmax(0, 1fr) auto; align-items: end; }
+.field-grid.cal-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+@media (max-width: 640px) {
+  .field-grid.pdca-grid, .field-grid.cal-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pdca-grid > .adm-tools, .cal-grid > .adm-tools, .cal-grid > .field:first-child { grid-column: 1 / -1; }
+}

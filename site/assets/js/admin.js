@@ -1,5 +1,5 @@
 /*
- * ระบบหลังบ้าน: 10 ขั้นตามลำดับ (ปีการศึกษา → เอกลักษณ์ → … → โครงสร้างการบริหาร → มาตรฐานการศึกษา) + เอกสาร ผู้ใช้
+ * ระบบหลังบ้าน: 13 ขั้นตามลำดับ (ปีการศึกษา → ข้อมูลโรงเรียน → … → มาตรฐานการศึกษา → ขั้นตอน PDCA → ปฏิทิน) + เอกสาร ผู้ใช้
  * แต่ละขั้นแก้บน "ฉบับร่าง" แล้วกดบันทึกเฉพาะขั้นนั้น (ดึงค่าล่าสุดจากฐานข้อมูล แทนเฉพาะส่วนนั้น แล้วบันทึกทั้งก้อน)
  */
 (function () {
@@ -86,6 +86,21 @@
     if (on("missions")) lines(cfg.profile.missions, "พันธกิจ");
     if (on("goals")) lines(cfg.goals, "เป้าหมาย");
     if (on("tasks")) lines(cfg.profile.tasks, "ภารกิจ");
+    if (on("schoolInfo") && !String(cfg.schoolInfo.name || "").trim()) errs.push("ยังไม่ได้กรอกชื่อโรงเรียน");
+    if (on("pdca")) {
+      const seen = new Set();
+      cfg.pdca.forEach((p, k) => {
+        const w = `ขั้นตอนลำดับที่ ${k + 1}`;
+        if (!(p.step > 0)) errs.push(`${w}: เลขขั้นต้องเป็นตัวเลขมากกว่า 0`);
+        else if (seen.has(p.step)) errs.push(`${w}: เลขขั้น ${p.step} ซ้ำ`);
+        seen.add(p.step);
+        if (!String(p.title || "").trim()) errs.push(`${w}: ยังไม่ได้กรอกชื่อขั้นตอน`);
+      });
+    }
+    if (on("calendar")) cfg.calendar.forEach((c, k) => {
+      if (!String(c.period || "").trim()) errs.push(`ปฏิทินลำดับที่ ${k + 1}: ยังไม่ได้กรอกช่วงเวลา`);
+      if (!String(c.activity || "").trim()) errs.push(`ปฏิทินลำดับที่ ${k + 1}: ยังไม่ได้กรอกกิจกรรม`);
+    });
     if (on("adminStructure")) {
       const a = cfg.adminStructure;
       if (!String(a.head || "").trim()) errs.push("ยังไม่ได้กรอกตำแหน่งผู้บริหารสูงสุด");
@@ -156,6 +171,8 @@
     doc: () => ({ id: "d" + M.uid(), title: "", category: "ประกาศ", url: "", note: "" }),
     adminGroup: () => ({ name: "", sections: [] }),
     adminUnit: () => "",
+    pdcaStep: (list) => ({ step: list.reduce((m, p) => Math.max(m, Number(p.step) || 0), 0) + 1, phase: "A", title: "", tasks: [], owner: "", output: "" }),
+    calItem: () => ({ period: "", months: [1, 1], steps: [], activity: "" }),
     adminSection: () => ({ name: "", units: [] }),
   };
 
@@ -163,6 +180,9 @@
   // คำอธิบายใต้หัวข้อของแต่ละขั้น (ชื่อขั้นและลำดับมาจาก M.SECTIONS)
   const DESC = {
     years: "เพิ่มปีการศึกษา กำหนดปีปัจจุบันของเว็บไซต์ และจัดการข้อมูลสำรอง",
+    schoolInfo: "ชื่อโรงเรียนและช่องทางติดต่อ แสดงที่หน้าแรก ท้ายเว็บ หน้าข้อมูลโรงเรียน และรายงาน",
+    pdca: "ขั้นตอนการประกันคุณภาพภายในตามวงจร PDCA แสดงในวงจรหน้าแรกและหน้ากระบวนการ",
+    calendar: "ช่วงเวลาและกิจกรรมของแต่ละขั้นตอน ใช้บอกว่าเดือนปัจจุบันอยู่ขั้นไหนในหน้าแรกและหน้ากระบวนการ",
     schoolIdentity: "เอกลักษณ์ของโรงเรียน: ความโดดเด่นของสถานศึกษาที่แตกต่างจากที่อื่น",
     studentIdentity: "อัตลักษณ์ของผู้เรียน: คุณลักษณะของนักเรียนที่โรงเรียนมุ่งพัฒนาให้เกิดขึ้น",
     vision: "ภาพความสำเร็จที่โรงเรียนมุ่งไปให้ถึงในอนาคต",
@@ -210,7 +230,7 @@
         <span>${no || NAV_ICONS[key] ? `<b class="step-no">${no || NAV_ICONS[key]}</b>` : ""}${esc(title(key))}</span>
         ${label ? `<small class="step-tag ${shown[1]}" ${cur ? `id="adm-tab-tag"` : ""} data-label="${label}" data-cls="${cls}">${shown[0]}</small>` : ""}</button>`;
     };
-    const GROUPS = { 1: "การตั้งค่า", 2: "กำหนดทิศทางการบริหาร", 10: "กำหนดมาตรฐาน" };
+    const GROUPS = { 1: "การตั้งค่า", 3: "กำหนดทิศทางการบริหาร", 11: "กำหนดมาตรฐาน", 12: "กระบวนการประกันคุณภาพ" };
     const steps = M.SECTIONS.filter((x) => x.no).map((x) => (GROUPS[x.no] ? `<p class="adm-nav-sep">${GROUPS[x.no]}</p>` : "")
       + navBtn(x.key, x.no, STATUS[M.sectionStatus(savedCfg, x.key, yearSaved)])
       + (x.key === "adminStructure" ? `<div class="adm-nav-subs">${AS_VIEWS.map(([k, t]) => {
@@ -248,7 +268,7 @@
           </header>
           ${st.errors.length ? `<div class="adm-errors" role="alert"><strong>ยังบันทึกไม่ได้ ต้องแก้ ${st.errors.length} รายการ</strong><ul>${st.errors.slice(0, 10).map((e) => `<li>${esc(e)}</li>`).join("")}${st.errors.length > 10 ? `<li>และอีก ${st.errors.length - 10} รายการ</li>` : ""}</ul></div>` : ""}
           <div class="adm-body">${({
-            years: renderYears,
+            years: renderYears, schoolInfo: renderSchoolInfo, pdca: renderPdca, calendar: renderCalendar,
             schoolIdentity: () => renderText("profile.schoolIdentity", "เช่น แหล่งเรียนรู้ด้านวิทยาศาสตร์"),
             studentIdentity: () => renderText("profile.studentIdentity", "เช่น มีภูมิรู้ ภูมิธรรม และภูมิฐาน"),
             vision: () => renderText("profile.vision", "ข้อความวิสัยทัศน์ของโรงเรียน"),
@@ -269,7 +289,7 @@
       if (!el.placeholder) el.placeholder = " "; // ให้ :placeholder-shown ทำงาน
     });
   }
-  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+))|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
+  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|schoolInfo\.name|pdca\.\d+\.(step|title)|calendar\.\d+\.(period|activity)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+))|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
 
   // ให้ช่องข้อความสูงพอดีกับเนื้อหา อ่านได้ครบโดยไม่ต้องเลื่อนในช่อง
   function autosize(t) {
@@ -394,6 +414,63 @@
         </div>
       </article>`).join("") || `<div class="adm-card"><p class="empty">ยังไม่มีกลยุทธ์</p></div>`}
       <button type="button" class="btn add-btn" data-act="add" data-list="strategies" data-kind="strategy">+ เพิ่มกลยุทธ์</button>
+    </div>`;
+  }
+
+  // ---------- ข้อมูลโรงเรียน
+  function renderSchoolInfo() {
+    const f = (k, label, hint = "", full = false, ph = "") => `<label class="field${full ? " full" : ""}">${label}${hint ? ` <small>${hint}</small>` : ""}
+      <input data-bind="schoolInfo.${k}" value="${esc(st.draft.schoolInfo[k])}" placeholder="${esc(ph)}"></label>`;
+    return card(`ข้อมูลโรงเรียน ปีการศึกษา ${esc(st.year)}`, `
+      <p class="hint">ช่องที่เว้นว่างจะไม่แสดงบนเว็บไซต์</p>
+      <div class="field-grid two">
+        ${f("name", "ชื่อโรงเรียน (ภาษาไทย)")}
+        ${f("nameEn", "ชื่อภาษาอังกฤษ")}
+        ${f("address", "ที่ตั้ง", "", true)}
+        ${f("phone", "โทรศัพท์", "", false, "เช่น 053-174-551-4")}
+        ${f("fax", "โทรสาร", "แสดงเฉพาะหน้าข้อมูลโรงเรียน")}
+        ${f("email", "Email")}
+        ${f("website", "เว็บไซต์", "ไม่ต้องใส่ https://", false, "เช่น www.pcccr.ac.th")}
+        ${f("facebook", "Facebook", "ชื่อเพจท้ายลิงก์ facebook.com/", false, "เช่น Pcshscrofficial")}
+      </div>`);
+  }
+
+  // ---------- ขั้นตอนการประกันคุณภาพ (PDCA)
+  const PHASES = [["P", "Plan วางแผน"], ["D", "Do ดำเนินการ"], ["C", "Check ประเมิน"], ["A", "Act ปรับปรุง"]];
+  function renderPdca() {
+    const ps = st.draft.pdca;
+    return `<div class="adm-stack">${ps.map((p, k) => `<article class="adm-card">
+      <div class="field-grid pdca-grid">
+        <label class="field">ขั้นที่<input type="number" min="1" data-type="num" data-bind="pdca.${k}.step" value="${esc(p.step)}"></label>
+        <label class="field">ช่วงของวงจร<select data-bind="pdca.${k}.phase">${PHASES.map(([v, t]) => `<option value="${v}" ${p.phase === v ? "selected" : ""}>${v} · ${t}</option>`).join("")}</select></label>
+        ${rowTools("pdca", k, ps.length, "ขั้นตอน")}
+        <label class="field full">ชื่อขั้นตอน<textarea rows="1" data-bind="pdca.${k}.title">${esc(p.title)}</textarea></label>
+        <label class="field full">กิจกรรม <small>บรรทัดละ 1 กิจกรรม</small><textarea rows="3" data-type="lines" data-bind="pdca.${k}.tasks">${esc(p.tasks.join("\n"))}</textarea></label>
+        <label class="field full">ผู้รับผิดชอบ<input data-bind="pdca.${k}.owner" value="${esc(p.owner)}"></label>
+        <label class="field full">ผลผลิต<input data-bind="pdca.${k}.output" value="${esc(p.output)}"></label>
+      </div></article>`).join("") || `<div class="adm-card"><p class="empty">ยังไม่มีขั้นตอน</p></div>`}
+      <button type="button" class="btn add-btn" data-act="add" data-list="pdca" data-kind="pdcaStep">+ เพิ่มขั้นตอน</button>
+    </div>`;
+  }
+
+  // ---------- ปฏิทินการดำเนินงาน
+  const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  function renderCalendar() {
+    const cs = st.draft.calendar;
+    const steps = st.draft.pdca.slice().sort((a, b) => a.step - b.step);
+    const mSel = (k, j, v) => `<select data-type="num" data-bind="calendar.${k}.months.${j}">${MONTHS.map((m, i) => `<option value="${i + 1}" ${v === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select>`;
+    return `<div class="adm-stack">
+      <p class="hint">เดือนเริ่มและเดือนสิ้นสุดใช้บอกว่าเดือนปัจจุบันอยู่ช่วงไหน ข้ามปีได้ เช่น พ.ย. ถึง ก.พ.</p>
+      ${cs.map((c, k) => `<article class="adm-card">
+      <div class="field-grid cal-grid">
+        <label class="field">ช่วงเวลาที่แสดง<input data-bind="calendar.${k}.period" value="${esc(c.period)}" placeholder="เช่น พ.ค.–ก.ย."></label>
+        <label class="field">เดือนเริ่ม${mSel(k, 0, c.months[0])}</label>
+        <label class="field">เดือนสิ้นสุด${mSel(k, 1, c.months[1])}</label>
+        ${rowTools("calendar", k, cs.length, "ช่วงเวลา")}
+        <div class="field full">ขั้นตอนที่เกี่ยวข้อง<div class="pills">${steps.map((p) => `<label class="pill" title="${esc(p.title)}"><input type="checkbox" data-toggle="calendar.${k}.steps" data-num value="${p.step}" ${c.steps.includes(p.step) ? "checked" : ""}> ขั้นที่ ${p.step}</label>`).join("") || `<span class="hint">ยังไม่มีขั้นตอน</span>`}</div></div>
+        <label class="field full">กิจกรรม<textarea rows="2" data-bind="calendar.${k}.activity">${esc(c.activity)}</textarea></label>
+      </div></article>`).join("") || `<div class="adm-card"><p class="empty">ยังไม่มีปฏิทิน</p></div>`}
+      <button type="button" class="btn add-btn" data-act="add" data-list="calendar" data-kind="calItem">+ เพิ่มช่วงเวลา</button>
     </div>`;
   }
 
@@ -867,8 +944,9 @@
       if (el.dataset.bind && el.tagName === "SELECT") { onBind(el); return; }
       if (el.dataset.toggle) {
         const list = getPath(st.draft, el.dataset.toggle);
-        const i = list.indexOf(el.value);
-        if (el.checked && i < 0) list.push(el.value);
+        // data-num: รายการเก็บเป็นตัวเลข (เช่น ขั้นที่ในปฏิทิน) เทียบแบบข้อความทั้งสองแบบ
+        const i = list.findIndex((x) => String(x) === el.value);
+        if (el.checked && i < 0) list.push("num" in el.dataset ? Number(el.value) : el.value);
         if (!el.checked && i >= 0) list.splice(i, 1);
         markDirty();
         return;

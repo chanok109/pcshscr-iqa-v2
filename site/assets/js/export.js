@@ -170,7 +170,7 @@
     const D = window.IQA_DATA;
     const W = window.docx;
     const { Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, AlignmentType, BorderStyle, VerticalAlign, TableLayoutType } = W;
-    const school = D.school.name;
+    const school = window.IQAApp.cfg.schoolInfo.name || D.school.name;
     const Y = cfg.academicYear;
     const an = cfg.announce || {};
     const JUSTIFY = AlignmentType.THAI_DISTRIBUTE || AlignmentType.JUSTIFIED;
@@ -518,7 +518,7 @@
     body.push(para("", { after: 200 }), sym("อนุมัติ"), sym("ไม่อนุมัติ"), sym("อื่นๆ....................................................................."));
     body.push(para("(ลงชื่อ)........................................................ผู้อนุมัติโครงการ", { align: C, before: 480 }));
     body.push(para(`(${D.school.director})`, { align: C }));
-    body.push(para(`ผู้อำนวยการ${D.school.name}`, { align: C }));
+    body.push(para(`ผู้อำนวยการ${window.IQAApp.cfg.schoolInfo.name || D.school.name}`, { align: C }));
 
     const header = new Header({ children: [new Paragraph({ alignment: R, children: [
       run(`โครงการกิจกรรมตามแผนปฏิบัติการประจำปีงบประมาณ ${fy}  หน้า `, { size: 32 }),

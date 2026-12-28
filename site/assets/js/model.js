@@ -23,7 +23,7 @@
     // เอกสารให้ดาวน์โหลด (ลิงก์ไฟล์ใน Google Drive) ของปีการศึกษานั้น
     cfg.documents = Array.isArray(cfg.documents) ? cfg.documents : [];
     cfg.documents.forEach((d) => { if (!d.id) d.id = "d" + uid(); d.title = d.title || ""; d.category = d.category || ""; d.url = d.url || ""; d.note = d.note || ""; });
-    // ข้อมูลพื้นฐาน (หลังบ้านขั้น 2–5, 7): config รุ่นเก่าที่ไม่มีคีย์ profile ใช้ข้อความจาก data.js
+    // ข้อมูลพื้นฐาน (หลังบ้านขั้น 3–6, 8): config รุ่นเก่าที่ไม่มีคีย์ profile ใช้ข้อความจาก data.js
     // ถ้ามีคีย์แล้วแต่ช่องว่าง = ผู้ดูแลตั้งใจลบ จึงไม่เติมกลับ
     if (!cfg.profile || typeof cfg.profile !== "object") {
       cfg.profile = "profile" in cfg ? {} : { schoolIdentity: D.school.schoolIdentity, studentIdentity: D.school.studentIdentity, vision: D.school.vision };
@@ -34,7 +34,7 @@
       pf[k] = Array.isArray(pf[k]) ? pf[k] : [];
       pf[k].forEach((x) => { if (!x.id) x.id = k[0] + uid(); x.code = String(x.code || ""); x.text = String(x.text || ""); });
     });
-    // โครงสร้างการบริหารโรงเรียน (หลังบ้านขั้น 9): config ที่ยังไม่มีคีย์ใช้ผังจาก data.js
+    // โครงสร้างการบริหารโรงเรียน (หลังบ้านขั้น 10): config ที่ยังไม่มีคีย์ใช้ผังจาก data.js
     const as = cfg.adminStructure && typeof cfg.adminStructure === "object" ? cfg.adminStructure : clone(D.admin);
     const strs = (a) => (Array.isArray(a) ? a.map((x) => String(x ?? "")) : []);
     cfg.adminStructure = {
@@ -44,6 +44,21 @@
         sections: (Array.isArray(g && g.sections) ? g.sections : []).map((x) => ({ name: String((x && x.name) || ""), units: strs(x && x.units) })),
       })),
     };
+    // ข้อมูลโรงเรียน ขั้นตอน PDCA และปฏิทิน (หลังบ้านขั้น 2, 12, 13): config ที่ยังไม่มีคีย์ใช้ค่าจาก data.js
+    const P0 = Object.fromEntries(D.school.profile);
+    const si = cfg.schoolInfo && typeof cfg.schoolInfo === "object" ? cfg.schoolInfo : { name: D.school.name, nameEn: D.school.nameEn,
+      address: P0["ที่ตั้ง"], phone: P0["โทรศัพท์"], fax: P0["โทรสาร"], email: P0["Email"], website: P0["เว็บไซต์"], facebook: P0["Facebook"] };
+    cfg.schoolInfo = Object.fromEntries(SCHOOL_KEYS.map((k) => [k, String(si[k] ?? "")]));
+    cfg.pdca = (Array.isArray(cfg.pdca) ? cfg.pdca : clone(D.pdca)).map((p) => ({
+      step: Number(p && p.step) || 0, phase: /^[PDCA]$/.test(p && p.phase) ? p.phase : "P", title: String((p && p.title) || ""),
+      tasks: strs(p && p.tasks), owner: String((p && p.owner) || ""), output: String((p && p.output) || ""),
+    }));
+    const month = (n) => (Number(n) >= 1 && Number(n) <= 12 ? Number(n) : 1);
+    cfg.calendar = (Array.isArray(cfg.calendar) ? cfg.calendar : clone(D.calendar)).map((c) => {
+      const m = Array.isArray(c && c.months) ? c.months : [];
+      return { period: String((c && c.period) || ""), months: [month(m[0]), month(m[1] ?? m[0])],
+        steps: (Array.isArray(c && c.steps) ? c.steps : []).map(Number).filter((n) => Number.isFinite(n) && n > 0), activity: String((c && c.activity) || "") };
+    });
     cfg.goals.forEach((g, k) => { if (!g.id) g.id = "g" + (k + 1) + uid(); });
     cfg.strategies.forEach((s, k) => {
       if (!s.id) s.id = "s" + (k + 1) + uid();
@@ -116,17 +131,22 @@
 
   // ---------------------------------------------------------------- ขั้นของหลังบ้าน (บันทึกทีละส่วน)
   // paths = ส่วนของ config ที่ปุ่มบันทึกของขั้นนั้นเขียน
+  // ช่องข้อมูลโรงเรียน (หลังบ้านขั้น 2) ใช้ทั้งหน้าแรก ท้ายเว็บ หน้าข้อมูลโรงเรียน และรายงาน
+  const SCHOOL_KEYS = ["name", "nameEn", "address", "phone", "fax", "email", "website", "facebook"];
   const SECTIONS = [
     { key: "years", no: 1, title: "ปีการศึกษา", paths: [] },
-    { key: "schoolIdentity", no: 2, title: "เอกลักษณ์", paths: ["profile.schoolIdentity"] },
-    { key: "studentIdentity", no: 3, title: "อัตลักษณ์", paths: ["profile.studentIdentity"] },
-    { key: "vision", no: 4, title: "วิสัยทัศน์", paths: ["profile.vision"] },
-    { key: "missions", no: 5, title: "พันธกิจ", paths: ["profile.missions"] },
-    { key: "goals", no: 6, title: "อุดมการณ์และเป้าหมาย", paths: ["goals"] },
-    { key: "tasks", no: 7, title: "ภารกิจ", paths: ["profile.tasks"] },
-    { key: "strategies", no: 8, title: "กลยุทธ์", paths: ["strategies"] },
-    { key: "adminStructure", no: 9, title: "โครงสร้างการบริหาร", paths: ["adminStructure"] },
-    { key: "standards", no: 10, title: "มาตรฐานการศึกษา", paths: ["standards", "announce"] },
+    { key: "schoolInfo", no: 2, title: "ข้อมูลโรงเรียน", paths: ["schoolInfo"] },
+    { key: "schoolIdentity", no: 3, title: "เอกลักษณ์", paths: ["profile.schoolIdentity"] },
+    { key: "studentIdentity", no: 4, title: "อัตลักษณ์", paths: ["profile.studentIdentity"] },
+    { key: "vision", no: 5, title: "วิสัยทัศน์", paths: ["profile.vision"] },
+    { key: "missions", no: 6, title: "พันธกิจ", paths: ["profile.missions"] },
+    { key: "goals", no: 7, title: "อุดมการณ์และเป้าหมาย", paths: ["goals"] },
+    { key: "tasks", no: 8, title: "ภารกิจ", paths: ["profile.tasks"] },
+    { key: "strategies", no: 9, title: "กลยุทธ์", paths: ["strategies"] },
+    { key: "adminStructure", no: 10, title: "โครงสร้างการบริหาร", paths: ["adminStructure"] },
+    { key: "standards", no: 11, title: "มาตรฐานการศึกษา", paths: ["standards", "announce"] },
+    { key: "pdca", no: 12, title: "ขั้นตอนการประกันคุณภาพ", paths: ["pdca"] },
+    { key: "calendar", no: 13, title: "ปฏิทินการดำเนินงาน", paths: ["calendar"] },
     { key: "documents", no: null, title: "เอกสาร", paths: ["documents"] },
   ];
   const sectionOf = (key) => SECTIONS.find((s) => s.key === key);
@@ -182,6 +202,6 @@
   window.IQAModel = {
     itemAmount, projectBudget,
     uid, clone, normalizeYear, seedYear, SEED_YEAR: D.school.academicYear, DEFAULT_BANDS, DEFAULT_SCORE_BANDS,
-    SECTIONS, sectionOf, getPath, setPath, pick, mergeSection, sectionDirty, sectionStatus, issueTarget, standardTarget, levelFor, groupsOf, groupTarget,
+    SECTIONS, SCHOOL_KEYS, sectionOf, getPath, setPath, pick, mergeSection, sectionDirty, sectionStatus, issueTarget, standardTarget, levelFor, groupsOf, groupTarget,
   };
 })();

@@ -230,7 +230,7 @@
         <fieldset class="panel form-grid"><legend>ผู้ลงนาม</legend>
           ${inp("proposer.name", "ผู้เสนอโครงการ")}${inp("proposer.position", "ตำแหน่ง")}
           ${d.signers.map((s, i) => `${inp(`signers.${i}.name`, esc(s.role))}${inp(`signers.${i}.position`, "ตำแหน่ง")}`).join("")}
-          <p class="muted span-2">ผู้อนุมัติโครงการ: ${esc(D.school.director)} ผู้อำนวยการ${esc(D.school.name)}</p>
+          <p class="muted span-2">ผู้อนุมัติโครงการ: ${esc(D.school.director)} ผู้อำนวยการ${esc(window.IQAApp.cfg.schoolInfo.name || D.school.name)}</p>
         </fieldset>
 
         <div class="pj-actions">
