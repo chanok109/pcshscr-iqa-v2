@@ -522,10 +522,8 @@
           </li>`;
         }).join("")}</ol>
       </div>`;
-    $("#org-standards").innerHTML = D.standards.map((s) =>
-      `<div class="org-node small" ${scAttr(s)}><b class="org-no">${s.code}</b><span class="org-k">คณะทำงาน</span><strong>มาตรฐานที่ ${s.code}</strong><small>${esc(s.name)}</small></div>`).join("");
     $("#roles-table tbody").innerHTML = D.roles.map((r) =>
-      `<tr><th scope="row">${esc(r.unit)}</th><td>${esc(r.duty)}</td><td>${esc(r.output)}</td></tr>`).join("");
+      `<tr><th scope="row">${esc(r.unit)}</th><td>${esc(r.duty)}</td></tr>`).join("");
   }
 
   // ---------- มาตรฐาน ----------

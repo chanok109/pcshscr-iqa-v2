@@ -1300,8 +1300,6 @@ body { overflow-x: clip; } /* กันพื้นหลังเต็มจ�
   #roles-table tr:last-child { border-bottom: 0; }
   #roles-table tbody th, #roles-table td { padding: 0; border: 0; width: auto; text-align: left; }
   #roles-table td { margin-top: .25rem; font-weight: 400; }
-  #roles-table td + td { color: var(--muted); font-size: .88rem; }
-  #roles-table td + td::before { content: "ผลผลิต: "; }
 }
 
 /* พันธกิจ / ภารกิจ (หน้าโรงเรียน) */
@@ -2165,7 +2163,6 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
 #roles-table tbody th::before { content: ""; position: absolute; left: .85rem; top: 50%; width: 6px; height: 6px; border-radius: 2px; background: var(--c-orange); transform: translateY(-50%) rotate(45deg); }
 #roles-table tbody tr:nth-child(even) { background: #f7f9fd; }
 #roles-table tbody tr:hover { background: #fff4ec; }
-#roles-table td:last-child { color: var(--c-orange-ink); font-weight: 500; }
 @media (max-width: 1100px) { .org2 .org-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .org2 { padding: 1.5rem 1rem; }
@@ -2186,7 +2183,6 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
   #roles-table tbody th { color: var(--text); }
   #roles-table tbody tr:nth-child(even) { background: color-mix(in srgb, #254b91 10%, var(--surface)); }
   #roles-table tbody tr:hover { background: color-mix(in srgb, #f47c32 12%, var(--surface)); }
-  #roles-table td:last-child { color: #ffb184; }
   #page-structure .table-wrap { border-color: var(--line); }
 }
 @media (prefers-color-scheme: dark) { .org2 .org-node.lead-node { box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px #3a5a9e, 0 16px 30px -14px rgba(0, 0, 0, .7); } }
@@ -2624,3 +2620,25 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
 }
 /* หน้าแรก: ซ่อนเมนูท้ายเว็บ เหลือ 2 คอลัมน์ */
 @media (min-width: 901px) { .foot-grid:has(> .foot-nav[hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* โครงสร้างการประกันคุณภาพการศึกษาภายในสถานศึกษา (หน้าโครงสร้าง) */
+.qas { padding: clamp(1.1rem, 2.5vw, 1.75rem); }
+.qas-intro { margin: 0 0 1.25rem; color: var(--c-text-2); line-height: 1.7; max-width: 70ch; }
+.qas-list { display: grid; gap: 34px; margin: 0; padding: 0; list-style: none; }
+.qas-list > li { position: relative; }
+.qas-list > li + li::before { content: ""; position: absolute; left: 50%; top: -28px; width: 2px; height: 18px; margin-left: -1px; background: #8a9bb8; }
+.qas-list > li + li::after { content: ""; position: absolute; left: 50%; top: -12px; margin-left: -5px; border: 5px solid transparent; border-top: 6px solid #8a9bb8; border-bottom: 0; }
+.qas-box { display: grid; gap: .2rem; justify-items: center; padding: 1rem 1.25rem; border-radius: 14px; text-align: center; color: #fff; }
+.qas-box strong { font-size: clamp(17px, .9rem + .4vw, 20px); line-height: 1.4; }
+.qas-box span { font-size: 14px; opacity: .92; line-height: 1.5; }
+.qas-box.l1 { background: linear-gradient(135deg, #142b59, #1c3a73); box-shadow: 0 8px 20px -12px rgba(20, 43, 89, .7); }
+.qas-box.l2 { background: linear-gradient(135deg, #254b91, #2f5ca8); box-shadow: 0 8px 20px -12px rgba(37, 75, 145, .7); }
+.qas-box.l3 { background: linear-gradient(135deg, #11857c, #149389); box-shadow: 0 8px 20px -12px rgba(17, 133, 124, .7); }
+.qas-box.l5 { background: var(--surface); color: var(--c-navy); border: 1.5px solid #11857c; }
+.qas-box.l5 span { color: var(--c-text-2); opacity: 1; }
+.qas-units ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.qas-units li { padding: .9rem 1rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid #f47c32; text-align: center; font-weight: 600; color: var(--c-navy); line-height: 1.45; }
+@media (max-width: 560px) { .qas-units ul { grid-template-columns: 1fr; } }
+@media (prefers-color-scheme: dark) {
+  .qas-box.l5, .qas-units li { color: var(--text); }
+}
