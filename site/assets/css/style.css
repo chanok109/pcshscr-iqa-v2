@@ -383,7 +383,6 @@ tbody th { font-weight: 600; }
   padding: .3rem .4rem; border-radius: 6px; font-size: .9rem; line-height: 1.5;
 }
 .org2-sec li::before { content: counter(u) "."; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; padding-right: .3rem; }
-.org2-sec li:nth-child(odd) { background: var(--paper); }
 .org2-sec li.hl { background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--ink-2); font-weight: 600; box-shadow: inset 3px 0 0 var(--gold); }
 @media (prefers-color-scheme: dark) { .org2-sec li.hl { color: var(--gold-soft); } .sch-vision blockquote { color: var(--on-ink); } }
 
