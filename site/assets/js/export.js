@@ -537,5 +537,79 @@
     saveBlob(blob, name);
   }
 
-  window.IQAExport = { excel, word, announcement, project };
+  // ------------------------------------------------------------------ โครงสร้างการบริหาร (Word / Excel)
+  // cfg = ค่าตั้งค่าที่ normalize แล้ว (หลังบ้านส่งฉบับร่างที่แสดงอยู่ รวมที่ยังไม่บันทึก)
+  const schoolName = () => window.IQAApp.cfg.schoolInfo.name || window.IQA_DATA.school.name;
+
+  async function structureExcel(cfg) {
+    await loadScript("assets/vendor/xlsx.mini.min.js");
+    const X = window.XLSX;
+    const a = cfg.adminStructure;
+    const wb = X.utils.book_new();
+    const add = (name, header, rows, widths) => {
+      const ws = X.utils.aoa_to_sheet([header, ...rows]);
+      ws["!cols"] = widths.map((w) => ({ wch: w }));
+      ws["!autofilter"] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length, c: header.length - 1 } }) };
+      X.utils.book_append_sheet(wb, ws, name);
+    };
+    // หนึ่งแถวต่องานย่อย งานที่ไม่มีงานย่อยได้หนึ่งแถว
+    const rows = [];
+    a.groups.forEach((g, gi) => g.sections.forEach((s) => s.units.forEach((u, ui) => {
+      const base = [`${gi + 1}. ${g.name}`, s.name, ui + 1, u.name];
+      if (!u.subs.length) rows.push([...base, "", ""]);
+      u.subs.forEach((x, k) => rows.push([...base, k + 1, x]));
+    })));
+    add("โครงสร้างการบริหาร", ["กลุ่มบริหาร", "กลุ่มงาน", "ลำดับงาน", "งาน", "ลำดับงานย่อย", "งานย่อย"], rows, [34, 34, 9, 44, 12, 44]);
+    add("ผู้บริหารและภาคี", ["ประเภท", "รายการ"],
+      [["ผู้บริหารสูงสุด", a.head], ...a.boards.map((x) => ["คณะกรรมการ", x]), ...a.partners.map((x) => ["ภาคีเครือข่าย", x])], [18, 60]);
+    const file = `โครงสร้างการบริหาร-${cfg.academicYear}.xlsx`;
+    X.writeFile(wb, file, { compression: true });
+    return { file, rows: rows.length };
+  }
+
+  async function structureWord(cfg) {
+    await loadScript("assets/vendor/docx.iife.js");
+    const { Document, Packer, Paragraph, TextRun, AlignmentType } = window.docx;
+    const a = cfg.adminStructure;
+    const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("th", { granularity: "word" }) : null;
+    const TH = /[\u0E00-\u0E7F]/;
+    const thai = (t) => (seg ? [...seg.segment(t)].map((x) => x.segment).reduce((acc, x, k, arr) => acc + (k && TH.test(arr[k - 1]) && TH.test(x) ? "\u200B" : "") + x, "") : t);
+    const run = (text, o = {}) => new TextRun({ text: thai(String(text ?? "")), font: FONT, size: o.size || 32, bold: o.bold, color: o.color, language: { value: "th-TH", bidirectional: "th-TH" } });
+    const para = (text, o = {}) => new Paragraph({
+      children: [run(text, o)], alignment: o.align, keepNext: o.keepNext,
+      spacing: { before: o.before ?? 0, after: o.after ?? 0 }, indent: o.left ? { left: o.left, hanging: o.hanging } : undefined,
+    });
+    const body = [
+      para("โครงสร้างการบริหารโรงเรียน", { size: 40, bold: true, align: AlignmentType.CENTER }),
+      para(schoolName(), { size: 36, bold: true, align: AlignmentType.CENTER }),
+      para(`ปีการศึกษา ${cfg.academicYear}`, { size: 36, align: AlignmentType.CENTER, after: 240 }),
+      para("ผู้บริหารสูงสุด", { bold: true, keepNext: true }),
+      para(a.head || "-", { left: 567, after: 120 }),
+    ];
+    [["คณะกรรมการ", a.boards], ["ภาคีเครือข่าย", a.partners]].forEach(([t, list]) => {
+      if (!list.length) return;
+      body.push(para(t, { bold: true, keepNext: true }));
+      list.forEach((x, k) => body.push(para(`${k + 1}. ${x}`, { left: 567, after: k === list.length - 1 ? 120 : 0 })));
+    });
+    a.groups.forEach((g, gi) => {
+      body.push(para(`${gi + 1}. ${g.name}`, { size: 36, bold: true, color: "1F3A68", before: 240, after: 60, keepNext: true }));
+      g.sections.forEach((s) => {
+        body.push(para(s.name, { bold: true, color: "B4500F", before: 80, keepNext: true }));
+        s.units.forEach((u, ui) => {
+          body.push(para(`${ui + 1}. ${u.name}`, { left: 567, hanging: 397, keepNext: u.subs.length > 0 }));
+          u.subs.forEach((x, k) => body.push(para(`${ui + 1}.${k + 1} ${x}`, { left: 1134, hanging: 567, size: 30, keepNext: k < u.subs.length - 1 })));
+        });
+      });
+    });
+    const doc = new Document({
+      creator: schoolName(), title: `โครงสร้างการบริหาร ปีการศึกษา ${cfg.academicYear}`,
+      styles: { default: { document: { run: { font: FONT, size: 32 } } } },
+      sections: [{ properties: { page: { margin: { top: 1440, bottom: 1440, left: 1700, right: 1440 } } }, children: body }],
+    });
+    const file = `โครงสร้างการบริหาร-${cfg.academicYear}.docx`;
+    saveBlob(await Packer.toBlob(doc), file);
+    return { file };
+  }
+
+  window.IQAExport = { excel, word, announcement, project, structureWord, structureExcel };
 })();

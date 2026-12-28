@@ -542,7 +542,12 @@
             ${rowTools(`${U}.${st.asU}.subs`, k, unit.subs.length, "งานย่อย")}</li>`).join("") || `<li class="empty">ยังไม่มีงานย่อย</li>`}</ol>
           <button type="button" class="btn add-btn" data-act="add" data-list="${U}.${st.asU}.subs" data-kind="adminSub">+ เพิ่มงานย่อย</button>`, { meta: `${unit.subs.length} งานย่อย` })}`,
     };
-    return `<div class="adm-stack">${asTabs()}${views[st.asView]()}</div>`;
+    const dl = card("ดาวน์โหลดโครงสร้างการบริหาร", `
+      <p class="hint">ไฟล์ใช้ข้อมูลที่แสดงอยู่ในหน้านี้ รวมถึงที่ยังไม่ได้บันทึก · Word: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย และงานเรียงตามกลุ่ม · Excel: หนึ่งแถวต่องานย่อย กรองได้</p>
+      <div class="tool-btns">
+        <button type="button" class="btn primary" data-act="as-dl" data-kind="structureWord">ดาวน์โหลดไฟล์ Word</button>
+        <button type="button" class="btn primary" data-act="as-dl" data-kind="structureExcel">ดาวน์โหลดไฟล์ Excel</button></div>`);
+    return `<div class="adm-stack">${asTabs()}${views[st.asView]()}${dl}</div>`;
   }
 
   // ---------- เอกสาร
@@ -1101,6 +1106,12 @@
         return;
       }
       if (act === "save") { await save(); return; }
+      if (act === "as-dl") {
+        const kind = el.dataset.kind;
+        el.disabled = true;
+        try { await app().run(() => window.IQAExport[kind](M.normalizeYear(st.draft)), `ดาวน์โหลดไฟล์ ${kind === "structureWord" ? "Word" : "Excel"} แล้ว`); } catch (err) { /* toast แล้ว */ } finally { el.disabled = false; }
+        return;
+      }
       if (act === "announce-doc") {
         el.disabled = true;
         try { await app().run(() => window.IQAExport.announcement(M.normalizeYear(st.draft)), "ดาวน์โหลดไฟล์ประกาศแล้ว"); } catch (err) { /* toast แล้ว */ } finally { el.disabled = false; }
