@@ -119,6 +119,15 @@
         });
       });
     }
+    if (on("committees")) cfg.committees.forEach((c, k) => {
+      if (!String(c.name || "").trim()) errs.push(`คณะทำงานลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อคณะ`);
+      const seen = new Set();
+      c.members.forEach((m, j) => {
+        if (!m.staffId) errs.push(`คณะทำงานลำดับที่ ${k + 1} กรรมการคนที่ ${j + 1}: ยังไม่ได้เลือกรายชื่อ`);
+        else if (seen.has(m.staffId)) errs.push(`คณะทำงานลำดับที่ ${k + 1} กรรมการคนที่ ${j + 1}: รายชื่อซ้ำในคณะเดียวกัน`);
+        seen.add(m.staffId);
+      });
+    });
     if (on("strategies")) cfg.strategies.forEach((s, k) => { if (!String(s.name || "").trim()) errs.push(`กลยุทธ์ลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อกลยุทธ์`); });
     if (on("documents")) (cfg.documents || []).forEach((d, k) => {
       if (!String(d.title || "").trim()) errs.push(`เอกสารลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อเอกสาร`);
@@ -183,6 +192,8 @@
     pdcaStep: (list) => ({ step: list.reduce((m, p) => Math.max(m, Number(p.step) || 0), 0) + 1, phase: "A", title: "", tasks: [], owner: "", output: "" }),
     calItem: () => ({ period: "", months: [1, 1], steps: [], activity: "" }),
     adminSection: () => ({ name: "", units: [] }),
+    committee: () => ({ id: "c" + M.uid(), name: "", duty: "", members: [] }),
+    member: () => ({ staffId: "", role: "กรรมการ" }),
   };
 
   // ---------------------------------------------------------------- render
@@ -202,6 +213,7 @@
     adminStructure: "ผังโครงสร้างการบริหารโรงเรียนที่แสดงในหน้าโครงสร้าง: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย กลุ่มบริหาร กลุ่มงาน งานหลัก งานย่อย และกิจกรรม",
     standards: "มาตรฐาน ประเด็นพิจารณา ตัวชี้วัด และค่าเป้าหมาย ตามประกาศของโรงเรียน",
     documents: "ลิงก์เอกสารให้ครูเปิดหรือดาวน์โหลดจากหน้าแรก เช่น ประกาศ คำสั่ง แบบฟอร์ม คู่มือ",
+    committees: "คณะทำงานของปีการศึกษา หน้าที่ และกรรมการที่เลือกจากข้อมูลบุคลากร ชื่อคณะและหน้าที่แสดงในตารางบทบาทหน้าที่ของหน้าโครงสร้าง รายชื่อกรรมการเห็นเฉพาะในหลังบ้าน",
     staff: "รายชื่อครูและบุคลากรของโรงเรียน ใช้กำหนดคณะทำงาน เห็นได้เฉพาะผู้ดูแลระบบ ไม่ผูกกับปีการศึกษา",
     users: "กำหนดบทบาทของครูแต่ละคน และระงับบัญชีที่ไม่ใช้งาน มีผลทันทีโดยไม่ขึ้นกับปีการศึกษา",
   };
@@ -230,6 +242,7 @@
     const savedCfg = JSON.parse(st.saved);
     const NAV_ICONS = {
       documents: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+      committees: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><path d="M7 20a5 5 0 0 1 10 0M1.5 18a3.5 3.5 0 0 1 5-3M22.5 18a3.5 3.5 0 0 0-5-3"/></svg>',
       staff: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/></svg>',
       users: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>',
     };
@@ -265,7 +278,7 @@
           </label>
           <div class="adm-prog"><span>บันทึกแล้ว <b>${nSaved}</b>/${numbered.length} ขั้นตอน</span>
             <div class="ev-bar" role="progressbar" aria-label="ขั้นตอนที่บันทึกแล้ว" aria-valuemin="0" aria-valuemax="${numbered.length}" aria-valuenow="${nSaved}"><i style="width:${pSaved}%"></i></div></div>
-          <nav class="adm-nav" role="tablist" aria-label="ขั้นตอนของหลังบ้าน">${steps}${hasUsers() ? `<p class="adm-nav-sep">ข้อมูลบุคลากร</p>${navBtn("staff", null, null)}` : ""}<p class="adm-nav-sep">อื่น ๆ</p>${others}</nav>
+          <nav class="adm-nav" role="tablist" aria-label="ขั้นตอนของหลังบ้าน">${steps}${hasUsers() ? `<p class="adm-nav-sep">ข้อมูลบุคลากร</p>${navBtn("staff", null, null)}<p class="adm-nav-sep">กำหนดคณะทำงาน</p>${navBtn("committees", null, STATUS[M.sectionStatus(savedCfg, "committees", yearSaved)])}` : ""}<p class="adm-nav-sep">อื่น ๆ</p>${others}</nav>
         </aside>
 
         <section class="adm-main">
@@ -286,7 +299,7 @@
             missions: () => renderList("profile.missions", "mission", "พันธกิจ"),
             goals: () => renderList("goals", "goal", "เป้าหมาย"),
             tasks: () => renderList("profile.tasks", "task", "ภารกิจ"),
-            strategies: renderStrategies, adminStructure: renderAdminStructure, standards: renderStandards, documents: renderDocuments, users: renderUsers, staff: renderStaff,
+            strategies: renderStrategies, adminStructure: renderAdminStructure, standards: renderStandards, documents: renderDocuments, users: renderUsers, staff: renderStaff, committees: renderCommittees,
           })[st.tab]()}</div>
         </section>
       </div>
@@ -300,7 +313,7 @@
       if (!el.placeholder) el.placeholder = " "; // ให้ :placeholder-shown ทำงาน
     });
   }
-  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|schoolInfo\.name|pdca\.\d+\.(step|title)|calendar\.\d+\.(period|activity)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+\.(name|subs\.\d+\.(name|activities\.\d+))))|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
+  const REQUIRED = /^(goals\.\d+\.text|strategies\.\d+\.name|documents\.\d+\.(title|url)|schoolInfo\.name|pdca\.\d+\.(step|title)|calendar\.\d+\.(period|activity)|adminStructure\.head|adminStructure\.groups\.\d+\.(name|sections\.\d+\.(name|units\.\d+\.(name|subs\.\d+\.(name|activities\.\d+))))|committees\.\d+\.name|standards\.\d+\.(code|name)|standards\.\d+\.(bands|scoreBands)\.\d+\.min|standards\.\d+\.issues\.\d+\.(code|name)|.*\.indicators\.\d+\.(name|target)|.*\.checklist\.\d+\.text|.*\.rubric\.\d+)$/;
 
   // ให้ช่องข้อความสูงพอดีกับเนื้อหา อ่านได้ครบโดยไม่ต้องเลื่อนในช่อง
   function autosize(t) {
@@ -644,7 +657,40 @@
     st.staff = {}; // กำลังโหลด: กันเรียกซ้ำระหว่างรอ
     app().run(() => app().store.listStaff())
       .then((list) => { st.staff = { list }; }, () => { st.staff = { list: [], failed: true }; })
-      .then(() => { if (st.tab === "staff") render(); });
+      .then(() => { if (st.tab === "staff" || st.tab === "committees") render(); });
+  }
+
+  // ---------- กำหนดคณะทำงาน (เก็บใน config ของปี; กรรมการอ้าง staff.id)
+  const COMMITTEE_ROLES = ["ประธานกรรมการ", "รองประธานกรรมการ", "กรรมการ", "กรรมการและเลขานุการ", "กรรมการและผู้ช่วยเลขานุการ"];
+  function renderCommittees() {
+    if (!st.staff) loadStaff();
+    if (!st.staff || !st.staff.list) return `<p class="hint">กำลังโหลด…</p>`;
+    const people = st.staff.list;
+    const cs = st.draft.committees;
+    const opts = (id) => {
+      const cur = people.find((s) => s.id === id);
+      const list = people.filter((s) => s.active || s.id === id);
+      return `<option value="">— เลือกบุคลากร —</option>${id && !cur ? `<option value="${esc(id)}" selected>(ไม่พบในข้อมูลบุคลากร)</option>` : ""}`
+        + list.map((s) => `<option value="${esc(s.id)}" ${s.id === id ? "selected" : ""}>${esc(staffName(s))}${s.position ? ` · ${esc(s.position)}` : ""}${s.active ? "" : " (ไม่ได้ปฏิบัติงานแล้ว)"}</option>`).join("");
+    };
+    return `<div class="adm-stack">
+      ${st.staff.failed ? `<p class="hint">โหลดข้อมูลบุคลากรไม่สำเร็จ <button type="button" class="btn small" data-act="reload-staff">ลองใหม่</button></p>`
+        : !people.length ? `<p class="hint">ยังไม่มีข้อมูลบุคลากร เพิ่มรายชื่อที่เมนู "ข้อมูลบุคลากร" ก่อน แล้วจึงเลือกเป็นกรรมการได้</p>` : ""}
+      ${cs.map((c, k) => card(`${k + 1}. ${esc(c.name) || "คณะทำงานใหม่"}`, `
+        <div class="field-grid cmt-grid">
+          <label class="field">ชื่อคณะทำงาน<input data-bind="committees.${k}.name" value="${esc(c.name)}" placeholder="เช่น คณะกรรมการดำเนินงานประกันคุณภาพ"></label>
+          <label class="field">หน้าที่<input data-bind="committees.${k}.duty" value="${esc(c.duty)}"></label>
+        </div>
+        <ol class="cmt-members">${c.members.map((m, j) => `<li>
+          <span class="cmt-no">${j + 1}</span>
+          <label class="field">รายชื่อ<select data-bind="committees.${k}.members.${j}.staffId">${opts(m.staffId)}</select></label>
+          <label class="field">ตำแหน่งในคณะ<select data-bind="committees.${k}.members.${j}.role">${COMMITTEE_ROLES.concat(COMMITTEE_ROLES.includes(m.role) ? [] : [m.role]).map((r) => `<option ${r === m.role ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
+          ${rowTools(`committees.${k}.members`, j, c.members.length, "กรรมการ")}
+        </li>`).join("") || `<li class="empty">ยังไม่มีกรรมการ</li>`}</ol>
+        <button type="button" class="btn small add-btn" data-act="add" data-list="committees.${k}.members" data-kind="member" ${people.length ? "" : "disabled"}>+ เพิ่มกรรมการ</button>`,
+      { meta: `${c.members.length} คน`, tools: rowTools("committees", k, cs.length, "คณะทำงาน") })).join("")}
+      <button type="button" class="btn add-btn" data-act="add" data-list="committees" data-kind="committee">+ เพิ่มคณะทำงาน</button>
+    </div>`;
   }
 
   function staffRow(s) {

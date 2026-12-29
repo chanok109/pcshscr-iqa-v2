@@ -51,7 +51,7 @@ assert.equal(M.sectionStatus(cfg, "tasks", true), "empty");
 assert.equal(M.sectionStatus(cfg, "vision", false), "default");
 assert.equal(M.sectionStatus(M.seedYear(), "standards", true), "saved");
 
-assert.deepEqual(plain(M.SECTIONS.map((s) => s.no)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, null]);
+assert.deepEqual(plain(M.SECTIONS.map((s) => s.no)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, null, null]);
 // ข้อมูลโรงเรียน PDCA ปฏิทิน: config เก่าได้ค่าจาก data.js, ค่าที่บันทึกแล้วคงไว้และจัดรูปให้ครบ
 const blank = M.normalizeYear({});
 assert.ok(blank.schoolInfo.name.length > 0);
@@ -122,4 +122,10 @@ assert.equal(M.normalizeYear({ announce: { signer: "x", date: "1 มกราค
   assert.equal(M.projectBudget({}).total, 0);
 }
 
+// คณะทำงาน: ไม่มีคีย์ = รายการบทบาทจาก data.js, กรรมการเติมตำแหน่งตั้งต้น
+const cm0 = M.normalizeYear({}).committees;
+assert.ok(cm0.length > 0 && cm0.every((c) => c.name && c.id && Array.isArray(c.members)));
+const cm1 = M.normalizeYear({ committees: [{ name: "ก", members: [{ staffId: "s1" }] }] }).committees;
+assert.deepEqual(plain(cm1[0].members), [{ staffId: "s1", role: "กรรมการ" }]);
+assert.equal(M.normalizeYear({ committees: [] }).committees.length, 0);
 console.log("ok");

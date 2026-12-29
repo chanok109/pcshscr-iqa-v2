@@ -67,6 +67,11 @@
       step: Number(p && p.step) || 0, phase: /^[PDCA]$/.test(p && p.phase) ? p.phase : "P", title: String((p && p.title) || ""),
       tasks: strs(p && p.tasks), owner: String((p && p.owner) || ""), output: String((p && p.output) || ""),
     }));
+    // คณะทำงาน (หลังบ้าน > กำหนดคณะทำงาน): config ที่ยังไม่มีคีย์ใช้รายการบทบาทจาก data.js; กรรมการอ้างถึง staff.id
+    cfg.committees = (Array.isArray(cfg.committees) ? cfg.committees : D.roles.map((r) => ({ name: r.unit, duty: r.duty }))).map((c) => ({
+      id: String((c && c.id) || "c" + uid()), name: String((c && c.name) || ""), duty: String((c && c.duty) || ""),
+      members: (Array.isArray(c && c.members) ? c.members : []).map((m) => ({ staffId: String((m && m.staffId) || ""), role: String((m && m.role) || "กรรมการ") })),
+    }));
     const month = (n) => (Number(n) >= 1 && Number(n) <= 12 ? Number(n) : 1);
     cfg.calendar = (Array.isArray(cfg.calendar) ? cfg.calendar : clone(D.calendar)).map((c) => {
       const m = Array.isArray(c && c.months) ? c.months : [];
@@ -161,6 +166,7 @@
     { key: "standards", no: 11, title: "มาตรฐานการศึกษา", paths: ["standards", "announce"] },
     { key: "pdca", no: 12, title: "ขั้นตอนการประกันคุณภาพ", paths: ["pdca"] },
     { key: "calendar", no: 13, title: "ปฏิทินการดำเนินงาน", paths: ["calendar"] },
+    { key: "committees", no: null, title: "กำหนดคณะทำงาน", paths: ["committees"] },
     { key: "documents", no: null, title: "เอกสาร", paths: ["documents"] },
   ];
   const sectionOf = (key) => SECTIONS.find((s) => s.key === key);

@@ -40,7 +40,7 @@
     CFG = cfg;
     D = { ...BASE, goals: cfg.goals, strategies: cfg.strategies, standards: cfg.standards, documents: cfg.documents || [], admin: cfg.adminStructure,
       // วิสัยทัศน์ เอกลักษณ์ อัตลักษณ์ พันธกิจ ภารกิจ มาจากหลังบ้าน (cfg.profile) ของปีที่เลือก
-      pdca: cfg.pdca, calendar: cfg.calendar,
+      pdca: cfg.pdca, calendar: cfg.calendar, committees: cfg.committees,
       // ชื่อและช่องทางติดต่อจากหลังบ้าน (cfg.schoolInfo) แทนค่าในรายการ profile เดิม ช่องว่าง = ไม่แสดง
       school: { ...BASE.school, name: cfg.schoolInfo.name, nameEn: cfg.schoolInfo.nameEn, profile: schoolProfile(cfg.schoolInfo), schoolIdentity: cfg.profile.schoolIdentity, studentIdentity: cfg.profile.studentIdentity,
         vision: cfg.profile.vision, missions: cfg.profile.missions, tasks: cfg.profile.tasks,
@@ -543,8 +543,8 @@
           </li>`;
         }).join("")}</ol>
       </div>`;
-    $("#roles-table tbody").innerHTML = D.roles.map((r) =>
-      `<tr><th scope="row">${esc(r.unit)}</th><td>${esc(r.duty)}</td></tr>`).join("");
+    $("#roles-table tbody").innerHTML = (D.committees || D.roles.map((r) => ({ name: r.unit, duty: r.duty }))).map((r) =>
+      `<tr><th scope="row">${esc(r.name)}</th><td>${esc(r.duty)}</td></tr>`).join("");
   }
 
   // ---------- มาตรฐาน ----------
