@@ -2688,7 +2688,7 @@ summary.as-head:focus-visible { outline-color: var(--c-navy); }
 .ads-levels { margin: -.25rem 0 0; }
 .ads-levels b { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--c-navy); color: #fff; font-size: .72rem; }
 
-/* หลังบ้าน: กำหนดคณะทำงาน — แถวกรรมการ: ลำดับ · รายชื่อ · ตำแหน่งในคณะ · ปุ่ม */
+/* หลังบ้าน: แต่งตั้งการปฏิบัติหน้าที่ — แถวกรรมการ: ลำดับ · รายชื่อ · ตำแหน่งในคณะ · ปุ่ม */
 .cmt-members { list-style: none; margin: .75rem 0; padding: 0; display: grid; gap: .5rem; }
 .cmt-members > li:not(.empty) { display: grid; grid-template-columns: 2rem minmax(0, 2fr) minmax(0, 1.2fr) auto; gap: .6rem; align-items: end; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2, transparent); }
 .cmt-no { align-self: center; font-weight: 700; color: inherit; opacity: .75; text-align: center; }

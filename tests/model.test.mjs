@@ -128,4 +128,12 @@ assert.ok(cm0.length > 0 && cm0.every((c) => c.name && c.id && Array.isArray(c.m
 const cm1 = M.normalizeYear({ committees: [{ name: "ก", members: [{ staffId: "s1" }] }] }).committees;
 assert.deepEqual(plain(cm1[0].members), [{ staffId: "s1", role: "กรรมการ" }]);
 assert.equal(M.normalizeYear({ committees: [] }).committees.length, 0);
+// แต่งตั้งการปฏิบัติหน้าที่: หน้าที่เดิมแบบข้อความเดียวกลายเป็นข้อแรก, ข้อมูลคำสั่งมีค่าตั้งต้น
+assert.ok(cm0.every((c) => c.duties.length === 1 && c.work === ""));
+assert.deepEqual(plain(M.normalizeYear({ committees: [{ name: "ก", duty: "ดูแล" }] }).committees[0].duties), ["ดูแล"]);
+assert.deepEqual(plain(M.normalizeYear({ committees: [{ name: "ก", duty: "x", duties: ["1", "2"] }] }).committees[0].duties), ["1", "2"]);
+const ao = M.normalizeYear({ appointOrder: { number: "280/2569" } }).appointOrder;
+assert.equal(ao.number, "280/2569");
+assert.equal(ao.date, "");
+assert.ok(ao.position.startsWith("ผู้อำนวยการ"));
 console.log("ok");

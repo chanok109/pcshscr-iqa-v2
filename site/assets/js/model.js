@@ -67,9 +67,15 @@
       step: Number(p && p.step) || 0, phase: /^[PDCA]$/.test(p && p.phase) ? p.phase : "P", title: String((p && p.title) || ""),
       tasks: strs(p && p.tasks), owner: String((p && p.owner) || ""), output: String((p && p.output) || ""),
     }));
-    // คณะทำงาน (หลังบ้าน > กำหนดคณะทำงาน): config ที่ยังไม่มีคีย์ใช้รายการบทบาทจาก data.js; กรรมการอ้างถึง staff.id
-    cfg.committees = (Array.isArray(cfg.committees) ? cfg.committees : D.roles.map((r) => ({ name: r.unit, duty: r.duty }))).map((c) => ({
-      id: String((c && c.id) || "c" + uid()), name: String((c && c.name) || ""), duty: String((c && c.duty) || ""),
+    // แต่งตั้งการปฏิบัติหน้าที่ (หลังบ้าน): ข้อมูลคำสั่ง + รายการแต่งตั้ง; config ที่ยังไม่มีคีย์ใช้รายการบทบาทจาก data.js
+    // work = งานในโครงสร้างการบริหาร (ชื่อแต่ละระดับคั่นด้วย " › "), duties = ข้อ "มีหน้าที่", กรรมการอ้างถึง staff.id
+    const ao = cfg.appointOrder && typeof cfg.appointOrder === "object" ? cfg.appointOrder : {};
+    cfg.appointOrder = { number: String(ao.number || ""), date: String(ao.date || ""), subject: String(ao.subject || ""), preamble: String(ao.preamble || ""),
+      signer: String(ao.signer ?? D.school.director ?? ""), position: String(ao.position ?? `ผู้อำนวยการ${D.school.name}`) };
+    cfg.committees = (Array.isArray(cfg.committees) ? cfg.committees : D.roles.map((r) => ({ name: r.unit, duties: [r.duty] }))).map((c) => ({
+      id: String((c && c.id) || "c" + uid()), name: String((c && c.name) || ""), work: String((c && c.work) || ""),
+      // ข้อมูลเดิมเก็บหน้าที่เป็นข้อความเดียว (duty)
+      duties: Array.isArray(c && c.duties) ? strs(c.duties) : c && c.duty ? [String(c.duty)] : [],
       members: (Array.isArray(c && c.members) ? c.members : []).map((m) => ({ staffId: String((m && m.staffId) || ""), role: String((m && m.role) || "กรรมการ") })),
     }));
     const month = (n) => (Number(n) >= 1 && Number(n) <= 12 ? Number(n) : 1);
@@ -166,7 +172,7 @@
     { key: "standards", no: 11, title: "มาตรฐานการศึกษา", paths: ["standards", "announce"] },
     { key: "pdca", no: 12, title: "ขั้นตอนการประกันคุณภาพ", paths: ["pdca"] },
     { key: "calendar", no: 13, title: "ปฏิทินการดำเนินงาน", paths: ["calendar"] },
-    { key: "committees", no: null, title: "กำหนดคณะทำงาน", paths: ["committees"] },
+    { key: "committees", no: null, title: "แต่งตั้งการปฏิบัติหน้าที่", paths: ["appointOrder", "committees"] },
     { key: "documents", no: null, title: "เอกสาร", paths: ["documents"] },
   ];
   const sectionOf = (key) => SECTIONS.find((s) => s.key === key);

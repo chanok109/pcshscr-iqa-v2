@@ -618,5 +618,62 @@
     return { file };
   }
 
-  window.IQAExport = { excel, word, announcement, project, structureWord, structureExcel };
+  // คำสั่งแต่งตั้งการปฏิบัติหน้าที่ (รูปแบบเดียวกับคำสั่งโรงเรียน) staff = รายชื่อจากตาราง staff
+  async function appointWord(cfg, staff) {
+    await loadScript("assets/vendor/docx.iife.js");
+    const { Document, Packer, Paragraph, TextRun, AlignmentType, TabStopType } = window.docx;
+    const o = cfg.appointOrder;
+    const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("th", { granularity: "word" }) : null;
+    const TH = /[\u0E00-\u0E7F]/;
+    const thai = (t) => (seg ? [...seg.segment(t)].map((x) => x.segment).reduce((acc, x, k, arr) => acc + (k && TH.test(arr[k - 1]) && TH.test(x) ? "\u200B" : "") + x, "") : t);
+    const run = (text, o2 = {}) => new TextRun({ text: thai(String(text ?? "")), font: FONT, size: 32, bold: o2.bold, language: { value: "th-TH", bidirectional: "th-TH" } });
+    const para = (text, o2 = {}) => new Paragraph({
+      children: Array.isArray(text) ? text : [run(text, o2)], alignment: o2.align, keepNext: o2.keepNext, tabStops: o2.tabs,
+      spacing: { before: o2.before ?? 0, after: o2.after ?? 0 }, indent: o2.left || o2.first ? { left: o2.left, hanging: o2.hanging, firstLine: o2.first } : undefined,
+    });
+    const WIDTH = 11906 - 1700 - 1134;
+    const byId = new Map(staff.map((s) => [s.id, s]));
+    const who = (s) => [`${s.prefix || ""}${s.firstName || ""} ${s.lastName || ""}`.trim(), s.position ? `ตำแหน่ง ${s.position}` : "", s.standing ? `วิทยฐานะ${s.standing}` : ""].filter(Boolean).join(" ");
+    const subject = o.subject || `แต่งตั้งข้าราชการครูและบุคลากรทางการศึกษา ปฏิบัติหน้าที่ ประจำปีการศึกษา ${cfg.academicYear}`;
+    const body = [
+      para(`คำสั่ง${schoolName()}`, { bold: true, align: AlignmentType.CENTER }),
+      para(`ที่ ${o.number || "........../" + cfg.academicYear}`, { align: AlignmentType.CENTER }),
+      para(`เรื่อง ${subject}`, { align: AlignmentType.CENTER }),
+      para("----------------------------------------", { align: AlignmentType.CENTER, after: 120 }),
+    ];
+    o.preamble.split(/\r?\n/).filter((t) => t.trim()).forEach((t) => body.push(para(t.trim(), { first: 1134, align: AlignmentType.THAI_DISTRIBUTE, after: 60 })));
+    let group = null;
+    cfg.committees.forEach((c, k) => {
+      // หัวข้อกลุ่มบริหาร เมื่อกลุ่มของงานที่ผูกไว้เปลี่ยน
+      const g = c.work ? c.work.split(" › ")[0] : "";
+      if (g && g !== group) body.push(para(g, { bold: true, align: AlignmentType.CENTER, before: 240, after: 60, keepNext: true }));
+      group = g || group;
+      body.push(para(`${k + 1}. ${c.name}`, { bold: true, before: 160, keepNext: true }));
+      c.members.forEach((m, j) => {
+        const s = byId.get(m.staffId);
+        body.push(para([run(`${j + 1}) ${s ? who(s) : "(ไม่พบในข้อมูลบุคลากร)"}`), new TextRun({ text: "\t", font: FONT, size: 32 }), run(m.role)],
+          { left: 1134, hanging: 397, tabs: [{ type: TabStopType.RIGHT, position: WIDTH }], keepNext: true }));
+      });
+      if (c.duties.length) {
+        body.push(para("มีหน้าที่", { left: 567, before: 60, keepNext: true }));
+        c.duties.forEach((d, j) => body.push(para(`${j + 1}. ${d}`, { left: 1134, hanging: 397, keepNext: j < c.duties.length - 1 })));
+      }
+    });
+    body.push(
+      para("ทั้งนี้ ตั้งแต่บัดนี้เป็นต้นไป", { first: 1134, before: 240 }),
+      para(`สั่ง ณ วันที่ ${o.date || "...................................."}`, { left: 3402, before: 240, after: 720 }),
+      para(`(${o.signer || "...................................."})`, { align: AlignmentType.CENTER, left: 3402 }),
+      para(o.position, { align: AlignmentType.CENTER, left: 3402 }),
+    );
+    const doc = new Document({
+      creator: schoolName(), title: `คำสั่ง ${subject}`,
+      styles: { default: { document: { run: { font: FONT, size: 32 } } } },
+      sections: [{ properties: { page: { margin: { top: 1440, bottom: 1134, left: 1700, right: 1134 } } }, children: body }],
+    });
+    const file = `คำสั่งแต่งตั้งปฏิบัติหน้าที่-${cfg.academicYear}.docx`;
+    saveBlob(await Packer.toBlob(doc), file);
+    return { file };
+  }
+
+  window.IQAExport = { excel, word, announcement, project, structureWord, structureExcel, appointWord };
 })();

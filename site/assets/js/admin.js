@@ -120,11 +120,11 @@
       });
     }
     if (on("committees")) cfg.committees.forEach((c, k) => {
-      if (!String(c.name || "").trim()) errs.push(`คณะทำงานลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อคณะ`);
+      if (!String(c.name || "").trim()) errs.push(`การแต่งตั้งลำดับที่ ${k + 1}: ยังไม่ได้กรอกชื่อคณะ/งาน`);
       const seen = new Set();
       c.members.forEach((m, j) => {
-        if (!m.staffId) errs.push(`คณะทำงานลำดับที่ ${k + 1} กรรมการคนที่ ${j + 1}: ยังไม่ได้เลือกรายชื่อ`);
-        else if (seen.has(m.staffId)) errs.push(`คณะทำงานลำดับที่ ${k + 1} กรรมการคนที่ ${j + 1}: รายชื่อซ้ำในคณะเดียวกัน`);
+        if (!m.staffId) errs.push(`การแต่งตั้งลำดับที่ ${k + 1} คนที่ ${j + 1}: ยังไม่ได้เลือกรายชื่อ`);
+        else if (seen.has(m.staffId)) errs.push(`การแต่งตั้งลำดับที่ ${k + 1} คนที่ ${j + 1}: รายชื่อซ้ำในคณะเดียวกัน`);
         seen.add(m.staffId);
       });
     });
@@ -192,7 +192,7 @@
     pdcaStep: (list) => ({ step: list.reduce((m, p) => Math.max(m, Number(p.step) || 0), 0) + 1, phase: "A", title: "", tasks: [], owner: "", output: "" }),
     calItem: () => ({ period: "", months: [1, 1], steps: [], activity: "" }),
     adminSection: () => ({ name: "", units: [] }),
-    committee: () => ({ id: "c" + M.uid(), name: "", duty: "", members: [] }),
+    committee: () => ({ id: "c" + M.uid(), name: "", work: "", duties: [], members: [] }),
     member: () => ({ staffId: "", role: "กรรมการ" }),
   };
 
@@ -213,8 +213,8 @@
     adminStructure: "ผังโครงสร้างการบริหารโรงเรียนที่แสดงในหน้าโครงสร้าง: ผู้บริหาร คณะกรรมการ ภาคีเครือข่าย กลุ่มบริหาร กลุ่มงาน งานหลัก งานย่อย และกิจกรรม",
     standards: "มาตรฐาน ประเด็นพิจารณา ตัวชี้วัด และค่าเป้าหมาย ตามประกาศของโรงเรียน",
     documents: "ลิงก์เอกสารให้ครูเปิดหรือดาวน์โหลดจากหน้าแรก เช่น ประกาศ คำสั่ง แบบฟอร์ม คู่มือ",
-    committees: "คณะทำงานของปีการศึกษา หน้าที่ และกรรมการที่เลือกจากข้อมูลบุคลากร ชื่อคณะและหน้าที่แสดงในตารางบทบาทหน้าที่ของหน้าโครงสร้าง รายชื่อกรรมการเห็นเฉพาะในหลังบ้าน",
-    staff: "รายชื่อครูและบุคลากรของโรงเรียน ใช้กำหนดคณะทำงาน เห็นได้เฉพาะผู้ดูแลระบบ ไม่ผูกกับปีการศึกษา",
+    committees: "คำสั่งแต่งตั้งข้าราชการครูและบุคลากรทางการศึกษาปฏิบัติหน้าที่ของปีการศึกษา แต่ละรายการผูกกับงานในโครงสร้างการบริหาร มีรายชื่อพร้อมตำแหน่งในคณะ และข้อ \"มีหน้าที่\" ดาวน์โหลดเป็นไฟล์ Word ตามรูปแบบคำสั่งได้ ชื่อคณะและหน้าที่แสดงในตารางบทบาทหน้าที่ของหน้าโครงสร้าง รายชื่อเห็นเฉพาะในหลังบ้าน",
+    staff: "รายชื่อครูและบุคลากรของโรงเรียน ใช้แต่งตั้งการปฏิบัติหน้าที่ เห็นได้เฉพาะผู้ดูแลระบบ ไม่ผูกกับปีการศึกษา",
     users: "กำหนดบทบาทของครูแต่ละคน และระงับบัญชีที่ไม่ใช้งาน มีผลทันทีโดยไม่ขึ้นกับปีการศึกษา",
   };
   const title = (k) => (k === "users" ? "ผู้ใช้และสิทธิ์" : k === "staff" ? "ข้อมูลบุคลากร" : M.sectionOf(k).title);
@@ -278,7 +278,7 @@
           </label>
           <div class="adm-prog"><span>บันทึกแล้ว <b>${nSaved}</b>/${numbered.length} ขั้นตอน</span>
             <div class="ev-bar" role="progressbar" aria-label="ขั้นตอนที่บันทึกแล้ว" aria-valuemin="0" aria-valuemax="${numbered.length}" aria-valuenow="${nSaved}"><i style="width:${pSaved}%"></i></div></div>
-          <nav class="adm-nav" role="tablist" aria-label="ขั้นตอนของหลังบ้าน">${steps}${hasUsers() ? `<p class="adm-nav-sep">ข้อมูลบุคลากร</p>${navBtn("staff", null, null)}<p class="adm-nav-sep">กำหนดคณะทำงาน</p>${navBtn("committees", null, STATUS[M.sectionStatus(savedCfg, "committees", yearSaved)])}` : ""}<p class="adm-nav-sep">อื่น ๆ</p>${others}</nav>
+          <nav class="adm-nav" role="tablist" aria-label="ขั้นตอนของหลังบ้าน">${steps}${hasUsers() ? `<p class="adm-nav-sep">ข้อมูลบุคลากร</p>${navBtn("staff", null, null)}<p class="adm-nav-sep">แต่งตั้งการปฏิบัติหน้าที่</p>${navBtn("committees", null, STATUS[M.sectionStatus(savedCfg, "committees", yearSaved)])}` : ""}<p class="adm-nav-sep">อื่น ๆ</p>${others}</nav>
         </aside>
 
         <section class="adm-main">
@@ -660,13 +660,25 @@
       .then(() => { if (st.tab === "staff" || st.tab === "committees") render(); });
   }
 
-  // ---------- กำหนดคณะทำงาน (เก็บใน config ของปี; กรรมการอ้าง staff.id)
-  const COMMITTEE_ROLES = ["ประธานกรรมการ", "รองประธานกรรมการ", "กรรมการ", "กรรมการและเลขานุการ", "กรรมการและผู้ช่วยเลขานุการ"];
+  // ---------- แต่งตั้งการปฏิบัติหน้าที่ (เก็บใน config ของปี; กรรมการอ้าง staff.id)
+  const COMMITTEE_ROLES = ["ประธานกรรมการ", "รองประธานกรรมการ", "กรรมการ", "กรรมการและเลขานุการ", "กรรมการและผู้ช่วยเลขานุการ",
+    "หัวหน้า", "รองหัวหน้า", "หัวหน้ากลุ่มสาระการเรียนรู้", "รองหัวหน้ากลุ่มสาระการเรียนรู้"];
+  // งานทุกระดับในโครงสร้างการบริหาร เป็นข้อความ "กลุ่มบริหาร › กลุ่มงาน › งานหลัก › งานย่อย"
+  function structureWorks(a) {
+    const out = [];
+    a.groups.forEach((g) => { out.push(g.name); g.sections.forEach((s) => { const ps = `${g.name} › ${s.name}`; out.push(ps);
+      s.units.forEach((u) => { const pu = `${ps} › ${u.name}`; out.push(pu); u.subs.forEach((x) => out.push(`${pu} › ${x.name}`)); }); }); });
+    return out;
+  }
   function renderCommittees() {
     if (!st.staff) loadStaff();
     if (!st.staff || !st.staff.list) return `<p class="hint">กำลังโหลด…</p>`;
     const people = st.staff.list;
     const cs = st.draft.committees;
+    const o = st.draft.appointOrder;
+    const works = structureWorks(M.normalizeYear(st.draft).adminStructure);
+    const workOpts = (w) => `<option value="">— ไม่ผูกกับงาน —</option>${w && !works.includes(w) ? `<option value="${esc(w)}" selected>${esc(w)} (ไม่พบในโครงสร้างการบริหาร)</option>` : ""}`
+      + works.map((x) => `<option value="${esc(x)}" ${x === w ? "selected" : ""}>${esc(x.split(" › ").map((_, i, arr) => (i < arr.length - 1 ? "· " : "")).join("") + x.split(" › ").pop())}</option>`).join("");
     const opts = (id) => {
       const cur = people.find((s) => s.id === id);
       const list = people.filter((s) => s.active || s.id === id);
@@ -676,20 +688,32 @@
     return `<div class="adm-stack">
       ${st.staff.failed ? `<p class="hint">โหลดข้อมูลบุคลากรไม่สำเร็จ <button type="button" class="btn small" data-act="reload-staff">ลองใหม่</button></p>`
         : !people.length ? `<p class="hint">ยังไม่มีข้อมูลบุคลากร เพิ่มรายชื่อที่เมนู "ข้อมูลบุคลากร" ก่อน แล้วจึงเลือกเป็นกรรมการได้</p>` : ""}
-      ${cs.map((c, k) => card(`${k + 1}. ${esc(c.name) || "คณะทำงานใหม่"}`, `
+      ${card(`คำสั่งแต่งตั้ง ปีการศึกษา ${esc(st.year)}`, `
+        <div class="field-grid">
+          <label class="field">เลขที่คำสั่ง<input data-bind="appointOrder.number" value="${esc(o.number)}" placeholder="เช่น 280/${esc(st.year)}"></label>
+          <label class="field">วันที่สั่ง<input data-bind="appointOrder.date" value="${esc(o.date)}" placeholder="เช่น 4 มิถุนายน พ.ศ. ${esc(st.year)}"></label>
+          <label class="field full">เรื่อง<input data-bind="appointOrder.subject" value="${esc(o.subject)}" placeholder="แต่งตั้งข้าราชการครูและบุคลากรทางการศึกษา ปฏิบัติหน้าที่ ประจำปีการศึกษา ${esc(st.year)}"></label>
+          <label class="field full">ข้อความนำ<textarea rows="3" data-bind="appointOrder.preamble" placeholder="เหตุผลและอำนาจในการออกคำสั่ง ก่อนรายการแต่งตั้ง">${esc(o.preamble)}</textarea></label>
+          <label class="field">ผู้สั่ง<input data-bind="appointOrder.signer" value="${esc(o.signer)}"></label>
+          <label class="field wide">ตำแหน่งผู้สั่ง<input data-bind="appointOrder.position" value="${esc(o.position)}"></label>
+        </div>
+        <div class="adm-card-foot"><span class="hint">ไฟล์ใช้ข้อมูลที่แสดงอยู่ในหน้านี้ รวมถึงที่ยังไม่ได้บันทึก</span><button type="button" class="btn primary" data-act="appoint-doc" ${st.staff.failed ? "disabled" : ""}>ดาวน์โหลดคำสั่ง (Word)</button></div>`)}
+      <datalist id="adm-cmt-roles">${COMMITTEE_ROLES.map((r) => `<option value="${esc(r)}">`).join("")}</datalist>
+      ${cs.map((c, k) => card(`${k + 1}. ${esc(c.name) || "การแต่งตั้งใหม่"}`, `
         <div class="field-grid cmt-grid">
-          <label class="field">ชื่อคณะทำงาน<input data-bind="committees.${k}.name" value="${esc(c.name)}" placeholder="เช่น คณะกรรมการดำเนินงานประกันคุณภาพ"></label>
-          <label class="field">หน้าที่<input data-bind="committees.${k}.duty" value="${esc(c.duty)}"></label>
+          <label class="field">ชื่อคณะ/งาน<input data-bind="committees.${k}.name" value="${esc(c.name)}" placeholder="เช่น งานรับนักเรียน"></label>
+          <label class="field">ผูกกับงานในโครงสร้างการบริหาร<select data-bind="committees.${k}.work">${workOpts(c.work)}</select></label>
+          <label class="field full">มีหน้าที่ <small>บรรทัดละ 1 ข้อ</small><textarea rows="3" data-type="lines" data-bind="committees.${k}.duties">${esc(c.duties.join("\n"))}</textarea></label>
         </div>
         <ol class="cmt-members">${c.members.map((m, j) => `<li>
           <span class="cmt-no">${j + 1}</span>
           <label class="field">รายชื่อ<select data-bind="committees.${k}.members.${j}.staffId">${opts(m.staffId)}</select></label>
-          <label class="field">ตำแหน่งในคณะ<select data-bind="committees.${k}.members.${j}.role">${COMMITTEE_ROLES.concat(COMMITTEE_ROLES.includes(m.role) ? [] : [m.role]).map((r) => `<option ${r === m.role ? "selected" : ""}>${esc(r)}</option>`).join("")}</select></label>
+          <label class="field">ตำแหน่งในคณะ<input list="adm-cmt-roles" data-bind="committees.${k}.members.${j}.role" value="${esc(m.role)}"></label>
           ${rowTools(`committees.${k}.members`, j, c.members.length, "กรรมการ")}
         </li>`).join("") || `<li class="empty">ยังไม่มีกรรมการ</li>`}</ol>
         <button type="button" class="btn small add-btn" data-act="add" data-list="committees.${k}.members" data-kind="member" ${people.length ? "" : "disabled"}>+ เพิ่มกรรมการ</button>`,
-      { meta: `${c.members.length} คน`, tools: rowTools("committees", k, cs.length, "คณะทำงาน") })).join("")}
-      <button type="button" class="btn add-btn" data-act="add" data-list="committees" data-kind="committee">+ เพิ่มคณะทำงาน</button>
+      { meta: `${c.members.length} คน`, tools: rowTools("committees", k, cs.length, "การแต่งตั้ง") })).join("")}
+      <button type="button" class="btn add-btn" data-act="add" data-list="committees" data-kind="committee">+ เพิ่มการแต่งตั้ง</button>
     </div>`;
   }
 
@@ -1175,6 +1199,11 @@
         const kind = el.dataset.kind;
         el.disabled = true;
         try { await app().run(() => window.IQAExport[kind](M.normalizeYear(st.draft)), `ดาวน์โหลดไฟล์ ${kind === "structureWord" ? "Word" : "Excel"} แล้ว`); } catch (err) { /* toast แล้ว */ } finally { el.disabled = false; }
+        return;
+      }
+      if (act === "appoint-doc") {
+        el.disabled = true;
+        try { await app().run(() => window.IQAExport.appointWord(M.normalizeYear(st.draft), st.staff.list || []), "ดาวน์โหลดไฟล์คำสั่งแล้ว"); } catch (err) { /* toast แล้ว */ } finally { el.disabled = false; }
         return;
       }
       if (act === "announce-doc") {

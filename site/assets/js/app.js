@@ -543,8 +543,8 @@
           </li>`;
         }).join("")}</ol>
       </div>`;
-    $("#roles-table tbody").innerHTML = (D.committees || D.roles.map((r) => ({ name: r.unit, duty: r.duty }))).map((r) =>
-      `<tr><th scope="row">${esc(r.name)}</th><td>${esc(r.duty)}</td></tr>`).join("");
+    $("#roles-table tbody").innerHTML = (D.committees || D.roles.map((r) => ({ name: r.unit, duties: [r.duty] }))).map((r) =>
+      `<tr><th scope="row">${esc(r.name)}</th><td>${esc(r.duties.join(" "))}</td></tr>`).join("");
   }
 
   // ---------- มาตรฐาน ----------
